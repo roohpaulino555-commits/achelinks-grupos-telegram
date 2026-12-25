@@ -67,7 +67,6 @@ function db_schema(PDO $pdo): void {
     $defaults = [
         'master_price_12h' => '2.90',
         'pack_discount_10' => '15', 'pack_discount_30' => '30', 'pack_discount_60' => '40',
-        'custom_markup_pct' => '15',
         'referral_hours' => '1', 'referral_monthly_cap' => '48',
         'adult_enabled' => '1',
     ];
@@ -208,8 +207,10 @@ function price_engine(): array {
         $packs[] = ['impulses' => $n, 'gross' => $gross, 'discount' => $disc,
             'price' => round($gross * (1 - $disc / 100), 2), 'hours' => $n * 12];
     }
+    // Monte seu pacote cobra o valor-mestre CHEIO por impulso (igual ao modelo
+    // WhatsApp, nº 239/240): o desconto existe só nos pacotes prontos.
     return ['master' => $master, 'packs' => $packs,
-        'custom_unit' => round($master * (1 + (float)setting('custom_markup_pct', '15') / 100), 2)];
+        'custom_unit' => round($master, 2)];
 }
 function money(float $v): string { return 'R$ ' . number_format($v, 2, ',', '.'); }
 function item_is_premium(array $it): bool {

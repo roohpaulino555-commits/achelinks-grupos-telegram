@@ -154,6 +154,7 @@ if ($p === 'busca') {
 /* ================= CATEGORIA ================= */
 if ($p === 'categoria') {
     $slug = (string)($_GET['slug'] ?? '');
+    if ($slug === 'adulto-18mais') $slug = 'adulto-18'; // links do menu/chip +18 usam este slug
     $cat = null;
     foreach (categories() as $c) if (slugify($c) === $slug) $cat = $c;
     if ($cat === null) { http_response_code(404); head('Página não encontrada', 'Página não encontrada.'); echo '<h1>Página não encontrada</h1><p><a href="/">Voltar ao início</a></p>'; foot(); exit; }
@@ -436,6 +437,17 @@ if ($p === 'planos') {
     $itemId = (int)($_GET['item'] ?? 0);
     head('Planos de destaque — ' . cfg()['site_name'], 'Destaque seu grupo, canal ou bot do Telegram com impulsos Premium pagos por Pix aqui no site.');
     echo '<h1>Impulsos Premium</h1><p>Benefícios primeiro: seu item no carrossel Premium da inicial, no topo da categoria, da busca e dos relacionados, com o selo PREMIUM. 1 impulso = 12 horas de destaque, e o saldo fica guardado por item, sem perder.</p>';
+    if ($user) {
+        $st = db()->prepare("SELECT id, title FROM items WHERE user_id = ? AND status = 'active' ORDER BY created_at DESC");
+        $st->execute([(int)$user['id']]);
+        $mine = $st->fetchAll(PDO::FETCH_ASSOC);
+        if ($mine) {
+            echo '<p class="meta">A compra é amarrada a um item seu — escolha qual vai receber os impulsos:</p><p>';
+            foreach ($mine as $mi) echo '<a class="type-chip' . ((int)$mi['id'] === $itemId ? ' on' : '') . '" href="/?p=planos&amp;item=' . (int)$mi['id'] . '">' . e((string)$mi['title']) . '</a> ';
+            echo '</p>';
+            if (!$itemId) echo '<p class="err">Escolha um item acima antes de pagar: sem item escolhido, o checkout não gera Pix.</p>';
+        }
+    }
     echo '<div class="grid packs">';
     foreach ($eng['packs'] as $pk) {
         echo '<article class="card pack"><h3>' . $pk['impulses'] . ' impulsos</h3><p>' . $pk['hours'] . 'h de Premium (' . round($pk['hours'] / 24, 1) . ' dias)</p>';
@@ -444,8 +456,9 @@ if ($p === 'planos') {
         echo '<form method="post" action="/?p=checkout"><input type="hidden" name="impulses" value="' . $pk['impulses'] . '"><input type="hidden" name="item" value="' . $itemId . '"><button class="btn-enter">Continuar para o pagamento</button></form></article>';
     }
     echo '</div>';
-    echo '<article class="card pack custom"><h3>Monte seu pacote</h3><p>Arraste e monte do seu jeito: de 1 a 60 impulsos, ' . money($eng['custom_unit']) . ' por impulso.</p>';
-    echo '<form method="post" action="/?p=checkout"><input type="hidden" name="custom" value="1"><input type="hidden" name="item" value="' . $itemId . '"><input type="range" name="impulses" min="1" max="60" step="1" value="4" oninput="document.getElementById(\'cpOut\').textContent=this.value+\' impulsos = \'+(this.value*12)+\'h (\'+(this.value*12/24)+\' dias)\'"><p id="cpOut">4 impulsos = 48h (2 dias)</p><button class="btn-enter">Continuar para o pagamento</button></form></article>';
+    echo '<article class="card pack custom"><h3>Monte seu pacote</h3><p>Monte do seu jeito, a partir de ' . money($eng['custom_unit']) . ' por impulso de 12h. Nos pacotes prontos acima cada impulso sai mais barato.</p>';
+    echo '<button class="btn-enter" onclick="document.getElementById(\'monteModal\').hidden=false">Montar pacote agora</button></article>';
+    echo '<div id="monteModal" class="modal" hidden><div class="modal-card"><h3>Monte seu pacote</h3><form method="post" action="/?p=checkout"><input type="hidden" name="custom" value="1"><input type="hidden" name="item" value="' . $itemId . '"><input type="range" name="impulses" min="1" max="60" step="1" value="4" oninput="document.getElementById(\'cpOut\').textContent=this.value+\' impulsos = \'+(this.value*12)+\'h (\'+(this.value*12/24)+\' dias) = \' + (this.value*' . $eng['custom_unit'] . ').toFixed(2).replace(\'.\',\',\')"><p id="cpOut">4 impulsos = 48h (2 dias) = ' . number_format($eng['custom_unit'] * 4, 2, ',', '.') . '</p><div class="row"><button class="btn-enter">Continuar para o pagamento</button><button type="button" class="btn-ghost" onclick="document.getElementById(\'monteModal\').hidden=true">Cancelar</button></div></form></div></div>';
     echo '<p class="meta">Pagamento por Pix aqui mesmo nesta página, com ativação automática assim que o pagamento confirma.</p>';
     foot(); exit;
 }
@@ -453,6 +466,16 @@ if ($p === 'checkout' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!$user) { header('Location: /?p=cadastro'); exit; }
     $impulses = max(1, min(60, (int)($_POST['impulses'] ?? 0)));
     $itemId = (int)($_POST['item'] ?? 0) ?: null;
+    if ($itemId) {
+        $st = db()->prepare("SELECT 1 FROM items WHERE id = ? AND user_id = ? AND status = 'active'");
+        $st->execute([$itemId, (int)$user['id']]);
+        if (!$st->fetchColumn()) $itemId = null;
+    }
+    if (!$itemId) {
+        head('Pagamento — ' . cfg()['site_name'], 'Pagamento por Pix.');
+        echo '<h1>Escolha o item primeiro</h1><p>A compra de impulsos é amarrada a um item seu (o saldo é por item). Escolha o item na <a href="/?p=planos">página de planos</a> ou no <a href="/?p=painel">Meu Painel</a> e tente de novo — nenhum Pix foi gerado.</p>';
+        foot(); exit;
+    }
     $eng = price_engine();
     $amount = null;
     foreach ($eng['packs'] as $pk) if ($pk['impulses'] === $impulses && empty($_POST['custom'])) $amount = $pk['price'];
@@ -530,7 +553,7 @@ if ($p === 'admin') {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $act = (string)($_POST['act'] ?? '');
         if ($act === 'settings') {
-            foreach (['master_price_12h', 'pack_discount_10', 'pack_discount_30', 'pack_discount_60', 'custom_markup_pct', 'referral_hours', 'referral_monthly_cap'] as $k) {
+            foreach (['master_price_12h', 'pack_discount_10', 'pack_discount_30', 'pack_discount_60', 'referral_hours', 'referral_monthly_cap'] as $k) {
                 if (isset($_POST[$k])) set_setting($k, preg_replace('/[^0-9.]/', '', str_replace(',', '.', (string)$_POST[$k])));
             }
             set_setting('adult_enabled', !empty($_POST['adult_enabled']) ? '1' : '0');
@@ -574,7 +597,7 @@ if ($p === 'admin') {
         echo '<form class="form" method="post"><input type="hidden" name="act" value="settings">';
         echo '<label>Valor-mestre das 12h (R$)<input name="master_price_12h" value="' . e((string)setting('master_price_12h')) . '"></label>';
         foreach ([10, 30, 60] as $n2) echo '<label>Desconto do pacote de ' . $n2 . ' (%)<input name="pack_discount_' . $n2 . '" value="' . e((string)setting('pack_discount_' . $n2)) . '"></label>';
-        echo '<label>Acréscimo do Monte seu pacote (%)<input name="custom_markup_pct" value="' . e((string)setting('custom_markup_pct')) . '"></label>';
+        echo '<p class="meta">Monte seu pacote: cobra o valor-mestre cheio por impulso (sem acréscimo) — o desconto existe só nos pacotes prontos.</p>';
         echo '<p>Pacotes no ar agora: ' . implode(' · ', array_map(fn($pk) => $pk['impulses'] . ' imp. = ' . money($pk['price']), $eng['packs'])) . '</p>';
         echo '<button class="btn-enter">Salvar preços</button></form>';
         echo '<h2>Pedidos</h2>';
