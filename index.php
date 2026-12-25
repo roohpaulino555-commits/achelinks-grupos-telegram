@@ -1,0 +1,613 @@
+<?php
+declare(strict_types=1);
+require __DIR__ . '/lib.php';
+
+$p = $_GET['p'] ?? 'home';
+$user = current_user();
+$ref = $_GET['ref'] ?? '';
+if ($ref !== '') {
+    setcookie('tg_ref', preg_replace('/[^A-Za-z0-9]/', '', (string)$ref), ['expires' => time() + 2592000, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
+}
+
+function head(string $title, string $desc, string $canonical = '/'): void {
+    $c = cfg();
+    $gsc = (string)($c['gsc_verification'] ?? '');
+    echo '<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8">';
+    echo '<meta name="viewport" content="width=device-width, initial-scale=1">';
+    echo '<title>' . e($title) . '</title>';
+    echo '<meta name="description" content="' . e($desc) . '">';
+    echo '<link rel="canonical" href="' . e(site_url($canonical)) . '">';
+    echo '<meta property="og:title" content="' . e($title) . '"><meta property="og:description" content="' . e($desc) . '">';
+    echo '<meta property="og:type" content="website"><meta property="og:url" content="' . e(site_url($canonical)) . '">';
+    echo '<meta property="og:image" content="' . e(site_url('/assets/logo-achelinks-icone-grupos-telegram.png')) . '">';
+    if ($gsc !== '') echo '<meta name="google-site-verification" content="' . e($gsc) . '">';
+    echo '<link rel="icon" type="image/png" href="/assets/logo-achelinks-icone-grupos-telegram.png">';
+    echo '<link rel="stylesheet" href="/assets/style.css">';
+    echo '<script type="application/ld+json">' . json_encode(['@context' => 'https://schema.org', '@type' => 'WebSite',
+        'name' => $c['site_name'], 'url' => site_url('/'),
+        'potentialAction' => ['@type' => 'SearchAction', 'target' => site_url('/?q={q}'), 'query-input' => 'required name=q']], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . '</script>';
+    echo '</head><body>';
+    echo '<header class="top"><a class="brand" href="/"><img src="/assets/logo-achelinks-grupos-telegram.webp" alt="' . e((string)$c['site_name']) . '" width="294" height="84"></a>';
+    echo '<button class="burger" onclick="document.body.classList.toggle(\'menu-open\')" aria-label="Menu">☰</button></header>';
+    echo '<nav class="drawer"><div class="drawer-head"><strong>Menu</strong><button class="x" onclick="document.body.classList.remove(\'menu-open\')" aria-label="Fechar">×</button></div>';
+    echo '<div class="drawer-row"><a class="btn-mini gold" href="/?p=ranking">Ranking</a><a class="btn-mini dark" href="/?p=categoria&amp;slug=adulto-18mais">Espaço +18</a></div>';
+    echo '<p class="drawer-sec">Categorias</p>';
+    foreach (categories() as $cat) {
+        if ($cat === 'Adulto 18+') continue;
+        echo '<a href="/?p=categoria&amp;slug=' . slugify($cat) . '">' . e($cat) . '</a>';
+    }
+    echo '<p class="drawer-sec">Conta</p>';
+    if ($user) {
+        echo '<a href="/?p=painel">Meu Painel</a><a href="/?p=divulgar">Divulgar grupo, canal ou bot</a><a href="/?p=planos">Planos de destaque</a><a href="/?p=afiliados">Compartilhe e ganhe</a><a href="/?p=sair">Sair</a>';
+    } else {
+        echo '<a href="/?p=entrar">Entrar</a><a href="/?p=cadastro">Criar conta</a><a href="/?p=divulgar">Divulgar grupo, canal ou bot</a><a href="/?p=planos">Planos de destaque</a>';
+    }
+    echo '</nav><main>';
+}
+function foot(): void {
+    echo '</main><footer class="foot"><img src="/assets/logo-achelinks-grupos-telegram.webp" alt="" width="220" height="63" loading="lazy">';
+    echo '<p>Encontre grupos, canais e bots do Telegram por categoria e entre em 1 clique pelo link oficial do Telegram. Quem tem um grupo, canal ou bot divulga grátis, fica no ar e pode destacar com Pix aqui no site, com ativação automática.</p>';
+    echo '<div class="cols"><div><h4>Produto</h4><a href="/?p=divulgar">Divulgar</a><a href="/?p=painel">Meu Painel</a><a href="/?p=planos">Planos de destaque</a><a href="/?p=afiliados">Compartilhe e ganhe</a><a href="/?p=ranking">Ranking</a></div>';
+    echo '<div><h4>Institucional</h4><a href="/?p=sobre">Sobre</a><a href="/?p=contato">Contato</a><a href="/?p=termos">Termos de Uso</a><a href="/?p=privacidade">Política de Privacidade</a><a href="/?p=cookies">Política de Cookies</a></div></div>';
+    echo '<p class="copy">© ' . date('Y') . ' ' . e((string)cfg()['site_name']) . ' · grupostelegram.achelinks.com.br</p></footer>';
+    echo '<div id="cookiebar" class="cookiebar" hidden><p>Usamos cookies para o site funcionar e melhorar sua experiência.</p><div><button onclick="cookieChoice(\'all\')">Aceitar</button><button onclick="cookieChoice(\'essential\')">Recusar</button><button onclick="document.getElementById(\'cookiecfg\').hidden=false">Configurar</button></div>';
+    echo '<div id="cookiecfg" hidden><label><input type="checkbox" checked disabled> Essenciais (sempre ligados)</label><label><input type="checkbox" id="ck-analytics"> Análise</label><button onclick="cookieChoice(document.getElementById(\'ck-analytics\').checked?\'analytics\':\'essential\')">Salvar</button></div></div>';
+    echo '<script>function cookieChoice(v){try{localStorage.setItem("tg_cookie_consent",JSON.stringify({v:v,t:Date.now()}));}catch(e){}document.cookie="tg_cookie_consent="+v+";max-age=31536000;path=/;Secure;SameSite=Lax";document.getElementById("cookiebar").hidden=true;}'
+        . 'window.reverCookies=function(){document.getElementById("cookiebar").hidden=false;};'
+        . '(function(){var ok=false;try{var s=JSON.parse(localStorage.getItem("tg_cookie_consent")||"null");ok=s&&(Date.now()-s.t<31536000000);}catch(e){}if(!ok)document.getElementById("cookiebar").hidden=false;})();</script>';
+    echo '</body></html>';
+}
+function kind_label(string $k): string { return ['grupo' => 'Grupo', 'canal' => 'Canal', 'bot' => 'Bot'][$k] ?? 'Grupo'; }
+function kind_action(string $k): string { return ['grupo' => 'Entrar no grupo', 'canal' => 'Ver o canal', 'bot' => 'Abrir o bot'][$k] ?? 'Entrar'; }
+function item_url(array $it): string { return '/?p=item&amp;id=' . (int)$it['id']; }
+function card(array $it, bool $premiumStyle = false): string {
+    $img = $it['image_url'] ?: '/assets/logo-achelinks-icone-grupos-telegram.png';
+    $h = '<article class="card' . ($premiumStyle ? ' premium' : '') . '">';
+    if ($premiumStyle) $h .= '<span class="badge-premium">PREMIUM</span>';
+    $h .= '<a class="card-main" href="' . item_url($it) . '"><img class="avatar" src="' . e((string)$img) . '" alt="" width="72" height="72" loading="lazy" onerror="this.src=\'/assets/logo-achelinks-icone-grupos-telegram.png\'">';
+    $h .= '<h3>' . e((string)$it['title']) . '</h3><p class="meta"><span class="kind">' . kind_label((string)$it['kind']) . '</span> · ' . e((string)$it['category']) . '</p>';
+    $h .= '<p class="desc">' . e(mb_strimwidth((string)($it['description'] ?? ''), 0, 140, '…')) . '</p></a>';
+    $h .= '<div class="card-foot"><span class="views" title="Visualizações">👁 ' . (int)$it['views'] . '</span><a class="btn-enter" href="/?p=ir&amp;id=' . (int)$it['id'] . '" rel="nofollow">' . kind_action((string)$it['kind']) . '</a></div></article>';
+    return $h;
+}
+function type_filter_row(string $active): string {
+    $opts = ['' => 'Todos', 'grupo' => 'Grupos', 'canal' => 'Canais', 'bot' => 'Bots'];
+    $h = '<div class="types" role="tablist">';
+    foreach ($opts as $k => $lbl) {
+        $q = $_GET; $q['tipo'] = $k; unset($q['p']);
+        $href = '/?' . http_build_query(array_merge(['p' => $_GET['p'] ?? 'home'], $q));
+        $h .= '<a class="type-chip' . ($active === $k ? ' on' : '') . '" href="' . e($href) . '">' . $lbl . '</a>';
+    }
+    return $h . '</div>';
+}
+function fetch_items(array $where, string $order, int $limit, int $offset = 0): array {
+    $sql = "SELECT * FROM items WHERE status = 'active' AND " . implode(' AND ', $where) . " ORDER BY $order LIMIT " . (int)$limit . " OFFSET " . (int)$offset;
+    return db()->query($sql)->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/* ================= HOME ================= */
+if ($p === 'home') {
+    $tipo = in_array($_GET['tipo'] ?? '', ['grupo', 'canal', 'bot'], true) ? (string)$_GET['tipo'] : '';
+    $q = trim((string)($_GET['q'] ?? ''));
+    head(cfg()['site_name'] . ' — Grupos, canais e bots do Telegram',
+        'Encontre grupos, canais e bots do Telegram por categoria e entre em 1 clique. Divulgue o seu grátis e destaque com Pix.');
+    echo '<section class="hero"><h1>Grupos, canais e bots do <span>Telegram</span></h1><p>Encontre pelo tema que você procura e entre em 1 clique. Divulgar é grátis.</p>';
+    echo '<form class="search" method="get" action="/"><input type="hidden" name="p" value="busca"><input name="q" placeholder="Buscar grupo, canal ou bot…" value="' . e($q) . '"><button>Buscar</button></form></section>';
+    echo type_filter_row($tipo);
+    echo '<section class="cats">';
+    foreach (categories() as $cat) {
+        if ($cat === 'Adulto 18+') continue;
+        echo '<a class="cat-chip" href="/?p=categoria&amp;slug=' . slugify($cat) . ($tipo ? '&amp;tipo=' . $tipo : '') . '">' . e($cat) . '</a>';
+    }
+    echo '<a class="cat-chip adult" href="/?p=categoria&amp;slug=adulto-18mais">Adulto 18+</a></section>';
+    $tw = ["is_adult = 0"]; if ($tipo) $tw[] = "kind = " . db()->quote($tipo);
+    $premium = fetch_items(array_merge($tw, ["premium_until > datetime('now')"]), 'premium_until DESC', 10);
+    if ($premium) {
+        echo '<section><h2>Destaques Premium</h2><div class="carousel">' . implode('', array_map(fn($i) => card($i, true), $premium)) . '</div><p class="swipe-hint">deslize para ver mais ›</p></section>';
+    }
+    $hot = fetch_items($tw, 'clicks DESC, views DESC', 8);
+    echo '<section><div class="sec-head"><h2>Em alta</h2><a href="/?p=ranking">Ver ranking</a></div><div class="grid">' . implode('', array_map(fn($i) => card($i), $hot)) . '</div></section>';
+    $page = max(1, (int)($_GET['pg'] ?? 1));
+    $recent = fetch_items($tw, 'created_at DESC', 10, ($page - 1) * 10);
+    echo '<section><h2>Recentes</h2><div class="grid">' . implode('', array_map(fn($i) => card($i), $recent)) . '</div>';
+    if (count($recent) === 10) echo '<p class="center"><a class="btn-ghost" href="/?pg=' . ($page + 1) . ($tipo ? '&amp;tipo=' . $tipo : '') . '">Ver mais recentes</a></p>';
+    echo '</section>';
+    echo '<section class="how"><h2>Como o ' . e((string)cfg()['site_name']) . ' funciona</h2><p>É um diretório de <strong>grupos, canais e bots do Telegram</strong>: quem procura encontra por categoria e entra em 1 clique pelo link oficial (t.me). Quem tem um grupo, canal ou bot divulga grátis, fica no ar, aparece nas listas, na busca e nas categorias e, se quiser aparecer primeiro, destaca com Pix aqui no site, com ativação automática.</p></section>';
+    $faqs = [
+        ['Como entrar em um grupo do Telegram por aqui?', 'Encontre o grupo, canal ou bot pela busca ou pela categoria e toque no botão de ação. Você é levado ao link oficial do Telegram (t.me) e confirma por lá.'],
+        ['Divulgar meu grupo, canal ou bot é grátis?', 'Sim. O cadastro é grátis e o item fica no ar, sem expirar em 24 horas, aparecendo nas listas, na busca e na categoria.'],
+        ['Por que destacar?', 'Quem destaca aparece primeiro: no carrossel Premium da inicial, no topo da categoria, da busca e do ranking. O destaque é vendido em impulsos: 1 impulso = 12 horas de Premium, e o saldo fica guardado por item, sem perder.'],
+        ['Quais itens não são aceitos?', 'Apostas, pirataria, golpes e qualquer conteúdo ilegal não entram. Conteúdo adulto só é aceito na área separada Adulto 18+, com confirmação de maioridade.'],
+        ['Como sei se o link está funcionando?', 'Os links são revalidados periodicamente e a comunidade pode avisar na página do item quando um link falha.'],
+    ];
+    echo '<section class="faq"><h2>Perguntas frequentes</h2>';
+    foreach ($faqs as [$qq, $aa]) echo '<details><summary>' . e($qq) . '</summary><p>' . e($aa) . '</p></details>';
+    echo '</section>';
+    echo '<section class="how"><h2>Como fazer no Telegram</h2>';
+    $guides = [
+        ['Como criar um grupo no Telegram?', 'No Telegram, toque no ícone de nova mensagem, depois em Novo Grupo, escolha os participantes, defina nome e foto. Depois, nos dados do grupo, ative o link de convite público ou copie o link t.me: é ele que você divulga aqui.'],
+        ['Como criar um canal no Telegram?', 'Em nova mensagem, escolha Novo Canal, defina nome, foto e descrição e escolha canal público para ganhar um link t.me/nome — esse link você cadastra aqui como Canal.'],
+        ['Como divulgar meu grupo, canal ou bot?', 'Crie sua conta, cole o link t.me, confira a prévia com nome, foto e descrição puxados do Telegram, escolha a categoria e publique grátis.'],
+    ];
+    foreach ($guides as [$qq, $aa]) echo '<details><summary>' . e($qq) . '</summary><p>' . e($aa) . '</p></details>';
+    echo '</section>';
+    foot(); exit;
+}
+
+/* ================= BUSCA ================= */
+if ($p === 'busca') {
+    $q = trim((string)($_GET['q'] ?? ''));
+    $tipo = in_array($_GET['tipo'] ?? '', ['grupo', 'canal', 'bot'], true) ? (string)$_GET['tipo'] : '';
+    head('Busca: ' . $q . ' — ' . cfg()['site_name'], 'Resultados da busca por ' . $q . ' em grupos, canais e bots do Telegram.', '/?p=busca&q=' . urlencode($q));
+    echo '<h1>Resultados para “' . e($q) . '”</h1>' . type_filter_row($tipo);
+    $like = '%' . $q . '%';
+    $sql = "SELECT * FROM items WHERE status='active' AND is_adult=0 AND (title LIKE ? OR description LIKE ? OR category LIKE ?)";
+    $args = [$like, $like, $like];
+    if ($tipo) { $sql .= " AND kind = ?"; $args[] = $tipo; }
+    $sql .= " ORDER BY (premium_until > datetime('now')) DESC, clicks DESC LIMIT 60";
+    $st = db()->prepare($sql); $st->execute($args);
+    $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+    echo $rows ? '<div class="grid">' . implode('', array_map(fn($i) => card($i, item_is_premium($i)), $rows)) . '</div>' : '<p>Nada encontrado. Tente outra palavra ou <a href="/?p=divulgar">divulgue o seu</a>.</p>';
+    foot(); exit;
+}
+
+/* ================= CATEGORIA ================= */
+if ($p === 'categoria') {
+    $slug = (string)($_GET['slug'] ?? '');
+    $cat = null;
+    foreach (categories() as $c) if (slugify($c) === $slug) $cat = $c;
+    if ($cat === null) { http_response_code(404); head('Página não encontrada', 'Página não encontrada.'); echo '<h1>Página não encontrada</h1><p><a href="/">Voltar ao início</a></p>'; foot(); exit; }
+    $tipo = in_array($_GET['tipo'] ?? '', ['grupo', 'canal', 'bot'], true) ? (string)$_GET['tipo'] : '';
+    $adult = $cat === 'Adulto 18+';
+    head($cat . ' no Telegram — ' . cfg()['site_name'], 'Grupos, canais e bots do Telegram na categoria ' . $cat . '.', '/?p=categoria&slug=' . $slug);
+    if ($adult && empty($_COOKIE['tg_adult_ok'])) {
+        echo '<section class="adult-gate"><h1>Área Adulto 18+</h1><p>Esta área é só para maiores de 18 anos. Ao continuar, você confirma que tem 18 anos ou mais.</p>';
+        echo '<form method="post" action="/?p=adulto-confirmar"><button class="btn-enter">Tenho 18 anos ou mais</button></form><p><a href="/">Voltar</a></p></section>';
+        foot(); exit;
+    }
+    echo '<h1>' . e($cat) . '</h1>' . type_filter_row($tipo);
+    $where = ["category = " . db()->quote($cat), 'is_adult = ' . ($adult ? '1' : '0')];
+    if ($tipo) $where[] = 'kind = ' . db()->quote($tipo);
+    $rows = fetch_items($where, "(premium_until > datetime('now')) DESC, clicks DESC", 60);
+    echo $rows ? '<div class="grid">' . implode('', array_map(fn($i) => card($i, item_is_premium($i)), $rows)) . '</div>' : '<p>Ainda não há itens nesta categoria. <a href="/?p=divulgar">Seja o primeiro a divulgar</a>.</p>';
+    foot(); exit;
+}
+if ($p === 'adulto-confirmar' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    setcookie('tg_adult_ok', '1', ['expires' => time() + 2592000, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
+    header('Location: /?p=categoria&slug=adulto-18mais'); exit;
+}
+
+/* ================= ITEM ================= */
+if ($p === 'item') {
+    $id = (int)($_GET['id'] ?? 0);
+    $st = db()->prepare("SELECT * FROM items WHERE id = ? AND status = 'active'");
+    $st->execute([$id]); $it = $st->fetch(PDO::FETCH_ASSOC);
+    if (!$it) { http_response_code(404); head('Página não encontrada', 'Item não encontrado.'); echo '<h1>Página não encontrada</h1>'; foot(); exit; }
+    db()->prepare("UPDATE items SET views = views + 1 WHERE id = ?")->execute([$id]);
+    $liked = $saved = false;
+    if ($user) {
+        $st = db()->prepare("SELECT 1 FROM likes WHERE user_id = ? AND item_id = ?"); $st->execute([(int)$user['id'], $id]); $liked = (bool)$st->fetchColumn();
+        $st = db()->prepare("SELECT 1 FROM favorites WHERE user_id = ? AND item_id = ?"); $st->execute([(int)$user['id'], $id]); $saved = (bool)$st->fetchColumn();
+    }
+    $st = db()->prepare("SELECT COUNT(*) FROM likes WHERE item_id = ?"); $st->execute([$id]); $likeCount = (int)$st->fetchColumn();
+    head((string)$it['title'] . ' — ' . kind_label((string)$it['kind']) . ' do Telegram', mb_strimwidth((string)($it['description'] ?? ''), 0, 155), '/?p=item&id=' . $id);
+    echo '<article class="item-page">';
+    if (item_is_premium($it)) echo '<span class="badge-premium">PREMIUM</span>';
+    echo '<img class="avatar big" src="' . e((string)($it['image_url'] ?: '/assets/logo-achelinks-icone-grupos-telegram.png')) . '" alt="" width="120" height="120" onerror="this.src=\'/assets/logo-achelinks-icone-grupos-telegram.png\'">';
+    echo '<h1>' . e((string)$it['title']) . '</h1><p class="meta"><span class="kind">' . kind_label((string)$it['kind']) . '</span> · <a href="/?p=categoria&amp;slug=' . slugify((string)$it['category']) . '">' . e((string)$it['category']) . '</a></p>';
+    echo '<p>' . nl2br(e((string)($it['description'] ?? ''))) . '</p>';
+    echo '<p class="stats">👁 ' . (int)$it['views'] . ' visualizações · ' . (int)$it['clicks'] . ' cliques para entrar · Link ' . ($it['link_ok'] ? 'funcionando' : 'em verificação') . '</p>';
+    echo '<a class="btn-enter big" href="/?p=ir&amp;id=' . $id . '" rel="nofollow">' . kind_action((string)$it['kind']) . '</a>';
+    if ($user) {
+        echo '<div class="actions"><form method="post" action="/?p=curtir"><input type="hidden" name="id" value="' . $id . '"><button>' . ($liked ? '❤ Curtido' : '🤍 Curtir') . ' (' . $likeCount . ')</button></form>';
+        echo '<form method="post" action="/?p=salvar"><input type="hidden" name="id" value="' . $id . '"><button>' . ($saved ? '★ Salvo' : '☆ Salvar') . '</button></form></div>';
+    } else {
+        echo '<p class="actions"><a href="/?p=entrar">Entre</a> para curtir e salvar · ' . $likeCount . ' curtidas</p>';
+    }
+    echo '<form class="report" method="post" action="/?p=denunciar"><input type="hidden" name="id" value="' . $id . '"><button>Este link não funciona</button></form>';
+    echo '<p><a href="/?p=divulgar">Divulgue também o seu grupo, canal ou bot — é grátis</a></p></article>';
+    $rel = fetch_items(['is_adult = ' . (int)$it['is_adult'], 'category = ' . db()->quote((string)$it['category']), 'id != ' . $id], "(premium_until > datetime('now')) DESC, clicks DESC", 4);
+    if ($rel) echo '<section><h2>Relacionados</h2><div class="grid">' . implode('', array_map(fn($i) => card($i, item_is_premium($i)), $rel)) . '</div></section>';
+    foot(); exit;
+}
+if ($p === 'ir') {
+    $id = (int)($_GET['id'] ?? 0);
+    $st = db()->prepare("SELECT tg_url FROM items WHERE id = ? AND status = 'active'");
+    $st->execute([$id]); $url = $st->fetchColumn();
+    if ($url) { db()->prepare("UPDATE items SET clicks = clicks + 1 WHERE id = ?")->execute([$id]); header('Location: ' . $url); exit; }
+    http_response_code(404); echo 'Não encontrado'; exit;
+}
+if (in_array($p, ['curtir', 'salvar', 'denunciar'], true) && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    $id = (int)($_POST['id'] ?? 0);
+    if ($p === 'denunciar') {
+        $st = db()->prepare("SELECT tg_url FROM items WHERE id = ?"); $st->execute([$id]); $u = $st->fetchColumn();
+        $ok = 0;
+        if ($u) { $h = @get_headers((string)$u); $ok = ($h && !str_contains($h[0] ?? '', '404')) ? 1 : 0; }
+        db()->prepare("INSERT INTO reports (item_id, reason) VALUES (?, 'link')")->execute([$id]);
+        if (!$ok) db()->prepare("UPDATE items SET link_ok = 0 WHERE id = ?")->execute([$id]);
+    } elseif ($user) {
+        $table = $p === 'curtir' ? 'likes' : 'favorites';
+        $st = db()->prepare("SELECT 1 FROM $table WHERE user_id = ? AND item_id = ?"); $st->execute([(int)$user['id'], $id]);
+        if ($st->fetchColumn()) db()->prepare("DELETE FROM $table WHERE user_id = ? AND item_id = ?")->execute([(int)$user['id'], $id]);
+        else db()->prepare("INSERT INTO $table (user_id, item_id) VALUES (?, ?)")->execute([(int)$user['id'], $id]);
+    }
+    header('Location: /?p=item&id=' . $id); exit;
+}
+
+/* ================= RANKING ================= */
+if ($p === 'ranking') {
+    header('Cache-Control: no-store');
+    $tipo = in_array($_GET['tipo'] ?? '', ['grupo', 'canal', 'bot'], true) ? (string)$_GET['tipo'] : '';
+    head('Ranking — ' . cfg()['site_name'], 'Os grupos, canais e bots do Telegram com mais cliques, atualizados em tempo real.', '/?p=ranking');
+    echo '<h1>Ranking</h1><p>Ordenado pelos cliques reais em entrar, ao vivo.</p>' . type_filter_row($tipo);
+    $where = ['is_adult = 0']; if ($tipo) $where[] = 'kind = ' . db()->quote($tipo);
+    $rows = fetch_items($where, 'clicks DESC, views DESC', 50);
+    if ($rows) {
+        echo '<ol class="ranking">';
+        foreach ($rows as $i => $it) {
+            echo '<li><span class="pos">' . ($i + 1) . 'º</span><img src="' . e((string)($it['image_url'] ?: '/assets/logo-achelinks-icone-grupos-telegram.png')) . '" alt="" width="44" height="44" loading="lazy" onerror="this.src=\'/assets/logo-achelinks-icone-grupos-telegram.png\'"><a href="' . item_url($it) . '">' . e((string)$it['title']) . '</a><span class="kind">' . kind_label((string)$it['kind']) . '</span><span>' . (int)$it['clicks'] . ' cliques</span></li>';
+        }
+        echo '</ol>';
+    } else echo '<p>Ainda não há itens no ranking.</p>';
+    foot(); exit;
+}
+
+/* ================= CONTA ================= */
+if ($p === 'cadastro') {
+    $err = '';
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $name = trim((string)($_POST['name'] ?? '')); $email = strtolower(trim((string)($_POST['email'] ?? '')));
+        $pass = (string)($_POST['pass'] ?? '');
+        if ($name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL) || strlen($pass) < 6) $err = 'Confira nome, e-mail válido e senha com 6+ caracteres.';
+        else {
+            $st = db()->prepare("SELECT 1 FROM users WHERE email = ?"); $st->execute([$email]);
+            if ($st->fetchColumn()) $err = 'Este e-mail já tem conta. Faça login.';
+            else {
+                $refBy = null;
+                $refCode = preg_replace('/[^A-Za-z0-9]/', '', (string)($_COOKIE['tg_ref'] ?? ''));
+                if ($refCode !== '') { $st = db()->prepare("SELECT id FROM users WHERE ref_code = ?"); $st->execute([$refCode]); $refBy = $st->fetchColumn() ?: null; }
+                $isOwner = $email === strtolower((string)cfg()['owner_email']) ? 1 : 0;
+                db()->prepare("INSERT INTO users (name, email, pass_hash, is_owner, ref_code, referred_by, device_hash) VALUES (?, ?, ?, ?, ?, ?, ?)")
+                    ->execute([$name, $email, password_hash($pass, PASSWORD_DEFAULT), $isOwner, bin2hex(random_bytes(4)), $refBy, device_hash()]);
+                login_user((int)db()->lastInsertId(), true);
+                header('Location: /?p=painel'); exit;
+            }
+        }
+    }
+    head('Criar conta — ' . cfg()['site_name'], 'Crie sua conta para divulgar grupos, canais e bots do Telegram.');
+    echo '<h1>Criar conta</h1>' . ($err ? '<p class="err">' . e($err) . '</p>' : '');
+    echo '<form class="form" method="post"><label>Nome<input name="name" required></label><label>E-mail<input type="email" name="email" required></label><label>Senha<input type="password" name="pass" required minlength="6"></label><button class="btn-enter">Criar conta grátis</button></form><p>Já tem conta? <a href="/?p=entrar">Entrar</a></p>';
+    foot(); exit;
+}
+if ($p === 'entrar') {
+    $err = '';
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $email = strtolower(trim((string)($_POST['email'] ?? ''))); $pass = (string)($_POST['pass'] ?? '');
+        $st = db()->prepare("SELECT COUNT(*) FROM login_attempts WHERE (email = ? OR ip_hash = ?) AND created_at > datetime('now', '-15 minutes')");
+        $st->execute([$email, ip_hash()]);
+        if ((int)$st->fetchColumn() >= 8) $err = 'Muitas tentativas. Aguarde 15 minutos e tente de novo.';
+        else {
+            $st = db()->prepare("SELECT * FROM users WHERE email = ?"); $st->execute([$email]); $u = $st->fetch(PDO::FETCH_ASSOC);
+            if ($u && password_verify($pass, (string)$u['pass_hash'])) { login_user((int)$u['id'], !empty($_POST['remember'])); header('Location: /?p=painel'); exit; }
+            db()->prepare("INSERT INTO login_attempts (email, ip_hash) VALUES (?, ?)")->execute([$email, ip_hash()]);
+            $err = 'E-mail ou senha incorretos.';
+        }
+    }
+    head('Entrar — ' . cfg()['site_name'], 'Entre na sua conta.');
+    echo '<h1>Entrar</h1>' . ($err ? '<p class="err">' . e($err) . '</p>' : '');
+    echo '<form class="form" method="post"><label>E-mail<input type="email" name="email" required></label><label>Senha<input type="password" name="pass" required></label><label class="check"><input type="checkbox" name="remember" checked> Manter conectado</label><button class="btn-enter">Entrar</button></form><p><a href="/?p=recuperar">Esqueci minha senha</a> · <a href="/?p=cadastro">Criar conta</a></p>';
+    foot(); exit;
+}
+if ($p === 'sair') { logout_user(); header('Location: /'); exit; }
+if ($p === 'recuperar') {
+    $msg = '';
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $email = strtolower(trim((string)($_POST['email'] ?? '')));
+        $code = trim((string)($_POST['code'] ?? '')); $new = (string)($_POST['newpass'] ?? '');
+        $st = db()->prepare("SELECT * FROM users WHERE email = ?"); $st->execute([$email]); $u = $st->fetch(PDO::FETCH_ASSOC);
+        if ($u && $code === '' && $new === '') {
+            $raw = str_pad((string)random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+            db()->prepare("INSERT INTO reset_codes (user_id, code_hash, expires_at) VALUES (?, ?, datetime('now', '+30 minutes'))")
+                ->execute([(int)$u['id'], hash('sha256', $raw)]);
+            $msg = 'Seu código de recuperação é: <strong>' . $raw . '</strong> (vale 30 minutos). Digite ele abaixo com a nova senha.';
+        } elseif ($u && $code !== '' && strlen($new) >= 6) {
+            $st = db()->prepare("SELECT id FROM reset_codes WHERE user_id = ? AND code_hash = ? AND used = 0 AND expires_at > datetime('now') ORDER BY id DESC LIMIT 1");
+            $st->execute([(int)$u['id'], hash('sha256', $code)]); $rc = $st->fetchColumn();
+            if ($rc) {
+                db()->prepare("UPDATE reset_codes SET used = 1 WHERE id = ?")->execute([(int)$rc]);
+                db()->prepare("UPDATE users SET pass_hash = ? WHERE id = ?")->execute([password_hash($new, PASSWORD_DEFAULT), (int)$u['id']]);
+                db()->prepare("DELETE FROM remember_tokens WHERE user_id = ?")->execute([(int)$u['id']]);
+                $msg = 'Senha trocada. <a href="/?p=entrar">Entrar</a>';
+            } else $msg = 'Código inválido ou vencido.';
+        } else $msg = 'Confira os dados e tente de novo.';
+    }
+    head('Recuperar senha — ' . cfg()['site_name'], 'Recupere sua senha com um código único, sem depender de e-mail.');
+    echo '<h1>Recuperar senha</h1><p>O código aparece aqui mesmo nesta tela, sem depender de e-mail.</p>' . ($msg ? '<p class="ok">' . $msg . '</p>' : '');
+    echo '<form class="form" method="post"><label>E-mail da conta<input type="email" name="email" required></label><button class="btn-ghost">Gerar meu código</button></form>';
+    echo '<form class="form" method="post"><label>E-mail da conta<input type="email" name="email" required></label><label>Código de 6 dígitos<input name="code" inputmode="numeric"></label><label>Nova senha<input type="password" name="newpass" minlength="6"></label><button class="btn-enter">Trocar a senha</button></form>';
+    foot(); exit;
+}
+
+/* ================= DIVULGAR ================= */
+if ($p === 'divulgar') {
+    if (!$user) { header('Location: /?p=cadastro'); exit; }
+    $err = ''; $preview = null;
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $parsed = parse_tg_link((string)($_POST['tg_url'] ?? ''));
+        if (!$parsed) $err = 'Cole um link válido do Telegram (t.me/…).';
+        elseif (empty($_POST['confirm'])) {
+            if ($parsed['username']) $preview = fetch_tg_preview((string)$parsed['username']);
+            if ($parsed['username'] && !$preview) $err = 'Não consegui ler esse link público do Telegram. Confira se ele está público e tente de novo.';
+            if (!$preview) $preview = ['title' => '', 'description' => '', 'image' => '', 'kind' => 'grupo'];
+            $preview['url'] = $parsed['url']; $preview['username'] = $parsed['username'];
+        } else {
+            $title = trim((string)($_POST['title'] ?? '')); $desc = trim((string)($_POST['description'] ?? ''));
+            $cat = (string)($_POST['category'] ?? ''); $kind = in_array($_POST['kind'] ?? '', ['grupo', 'canal', 'bot'], true) ? (string)$_POST['kind'] : 'grupo';
+            $blocked = blocked_reason($title . ' ' . $desc);
+            if ($title === '' || !in_array($cat, categories(), true)) $err = 'Confira o nome e a categoria.';
+            elseif ($blocked) $err = $blocked;
+            else {
+                $st = db()->prepare("SELECT 1 FROM items WHERE tg_url = ? AND status = 'active'"); $st->execute([$parsed['url']]);
+                if ($st->fetchColumn()) $err = 'Este link já está divulgado aqui.';
+                else {
+                    db()->prepare("INSERT INTO items (user_id, kind, title, description, image_url, tg_url, tg_username, category, is_adult) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+                        ->execute([(int)$user['id'], $kind, $title, $desc, trim((string)($_POST['image_url'] ?? '')) ?: null, $parsed['url'], $parsed['username'], $cat, $cat === 'Adulto 18+' ? 1 : 0]);
+                    $newId = (int)db()->lastInsertId();
+                    maybe_reward_referral($user);
+                    header('Location: /?p=item&id=' . $newId); exit;
+                }
+            }
+        }
+    }
+    head('Divulgar — ' . cfg()['site_name'], 'Divulgue grátis seu grupo, canal ou bot do Telegram.');
+    echo '<h1>Divulgar grupo, canal ou bot</h1><p>Cole o link do Telegram: nome, foto e descrição são puxados automaticamente.</p>' . ($err ? '<p class="err">' . e($err) . '</p>' : '');
+    if ($preview) {
+        echo '<form class="form" method="post"><input type="hidden" name="tg_url" value="' . e((string)$preview['url']) . '"><input type="hidden" name="confirm" value="1"><input type="hidden" name="image_url" value="' . e((string)$preview['image']) . '">';
+        if ($preview['image']) echo '<img class="avatar big" src="' . e((string)$preview['image']) . '" alt="" width="120" height="120">';
+        echo '<label>Nome<input name="title" required value="' . e((string)$preview['title']) . '"></label>';
+        echo '<label>Descrição<textarea name="description" rows="4">' . e((string)$preview['description']) . '</textarea></label>';
+        echo '<label>Tipo<select name="kind">';
+        foreach (['grupo', 'canal', 'bot'] as $k) echo '<option value="' . $k . '"' . ($preview['kind'] === $k ? ' selected' : '') . '>' . kind_label($k) . '</option>';
+        echo '</select></label><label>Categoria<select name="category">';
+        foreach (categories() as $c) echo '<option>' . e($c) . '</option>';
+        echo '</select></label><button class="btn-enter">Publicar grátis</button></form>';
+    } else {
+        echo '<form class="form" method="post"><label>Link do Telegram (t.me/…)<input name="tg_url" required placeholder="https://t.me/seugrupo"></label><button class="btn-enter">Continuar</button></form>';
+    }
+    foot(); exit;
+}
+
+/* ================= PAINEL ================= */
+if ($p === 'painel') {
+    if (!$user) { header('Location: /?p=entrar'); exit; }
+    head('Meu Painel — ' . cfg()['site_name'], 'Gerencie seus grupos, canais e bots.');
+    echo '<h1>Meu Painel</h1><p>Olá, ' . e((string)$user['name']) . '. Saldo de impulsos é por item: cada cartão mostra o saldo daquele item.</p>';
+    $st = db()->prepare("SELECT * FROM items WHERE user_id = ? ORDER BY created_at DESC"); $st->execute([(int)$user['id']]);
+    $mine = $st->fetchAll(PDO::FETCH_ASSOC);
+    $refHours = (int)(setting('refcredit_' . (int)$user['id'], '0'));
+    if ($refHours > 0) echo '<p class="ok">Você tem ' . $refHours . 'h de Premium de presente do Compartilhe e ganhe — use no botão Usar meu saldo de um item.</p>';
+    if (!$mine) echo '<p>Você ainda não divulgou nada. <a href="/?p=divulgar">Divulgar agora</a></p>';
+    foreach ($mine as $it) {
+        $st = db()->prepare("SELECT COUNT(*) FROM items WHERE status='active' AND clicks > ?"); $st->execute([(int)$it['clicks']]);
+        $pos = (int)$st->fetchColumn() + 1;
+        echo '<article class="card panel-card">';
+        if (item_is_premium($it)) echo '<span class="badge-premium">PREMIUM</span>';
+        echo '<a class="card-main" href="' . item_url($it) . '"><img class="avatar" src="' . e((string)($it['image_url'] ?: '/assets/logo-achelinks-icone-grupos-telegram.png')) . '" alt="" width="72" height="72" loading="lazy"><h3>' . e((string)$it['title']) . '</h3>';
+        echo '<p class="meta">' . kind_label((string)$it['kind']) . ' · 👁 ' . (int)$it['views'] . ' · ' . (int)$it['clicks'] . ' cliques · #' . $pos . ' no ranking</p>';
+        echo '<p class="meta">Saldo deste item: <strong>' . (int)$it['impulse_balance'] . ' impulso(s)</strong> (1 impulso = 12h Premium)</p></a>';
+        echo '<div class="card-foot"><a class="btn-ghost" href="/?p=planos&amp;item=' . (int)$it['id'] . '">Comprar impulsos</a>';
+        echo '<button class="btn-enter" onclick="openUseBalance(' . (int)$it['id'] . ',' . (int)$it['impulse_balance'] . ',' . $refHours . ')">Usar meu saldo</button>';
+        echo '<form method="post" action="/?p=excluir-item" onsubmit="return confirm(\'Excluir este item?\')"><input type="hidden" name="id" value="' . (int)$it['id'] . '"><button class="btn-danger">Excluir</button></form></div></article>';
+    }
+    echo '<div id="useBalance" class="modal" hidden><div class="modal-card"><h3>Usar meu saldo</h3><p id="ubInfo"></p><label>Quantos impulsos aplicar neste item?<input type="number" id="ubQty" min="1" value="1"></label><p id="ubResult"></p><div class="row"><button class="btn-enter" onclick="applyBalance()">Aplicar</button><button class="btn-ghost" onclick="document.getElementById(\'useBalance\').hidden=true">Cancelar</button></div></div></div>';
+    echo '<script>var ubItem=0,ubBal=0,ubRef=0;function openUseBalance(id,bal,ref){ubItem=id;ubBal=bal;ubRef=ref;document.getElementById("ubInfo").textContent="Saldo deste item: "+bal+" impulso(s) de 12h"+(ref>0?" + "+ref+"h de presente":"");document.getElementById("useBalance").hidden=false;}'
+        . 'function applyBalance(){var q=parseInt(document.getElementById("ubQty").value||"1",10);var fd=new FormData();fd.append("id",ubItem);fd.append("qty",q);fetch("/?p=usar-saldo",{method:"POST",body:fd}).then(r=>r.json()).then(j=>{document.getElementById("ubResult").textContent=j.msg||"";if(j.ok)setTimeout(()=>location.reload(),900);});}</script>';
+    $st = db()->prepare("SELECT i.* FROM items i JOIN favorites f ON f.item_id = i.id WHERE f.user_id = ? AND i.status='active'"); $st->execute([(int)$user['id']]);
+    $favs = $st->fetchAll(PDO::FETCH_ASSOC);
+    if ($favs) echo '<section><h2>Meus salvos</h2><div class="grid">' . implode('', array_map(fn($i) => card($i), $favs)) . '</div></section>';
+    foot(); exit;
+}
+if ($p === 'excluir-item' && $_SERVER['REQUEST_METHOD'] === 'POST' && $user) {
+    db()->prepare("UPDATE items SET status = 'deleted' WHERE id = ? AND user_id = ?")->execute([(int)($_POST['id'] ?? 0), (int)$user['id']]);
+    header('Location: /?p=painel'); exit;
+}
+if ($p === 'usar-saldo' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    header('Content-Type: application/json');
+    if (!$user) { echo json_encode(['ok' => false, 'msg' => 'Entre na sua conta.']); exit; }
+    $id = (int)($_POST['id'] ?? 0); $qty = max(1, (int)($_POST['qty'] ?? 1));
+    $st = db()->prepare("SELECT * FROM items WHERE id = ? AND user_id = ?"); $st->execute([$id, (int)$user['id']]); $it = $st->fetch(PDO::FETCH_ASSOC);
+    if (!$it) { echo json_encode(['ok' => false, 'msg' => 'Item não encontrado.']); exit; }
+    $refHours = (int)(setting('refcredit_' . (int)$user['id'], '0'));
+    $useRef = 0;
+    if ((int)$it['impulse_balance'] < $qty && $refHours > 0) { $useRef = min($refHours, $qty * 12); }
+    $fromBalance = min((int)$it['impulse_balance'], $qty);
+    $hours = $fromBalance * 12 + $useRef;
+    if ($hours <= 0) { echo json_encode(['ok' => false, 'msg' => 'Sem saldo neste item. Compre impulsos para destacar.']); exit; }
+    $base = item_is_premium($it) ? strtotime((string)$it['premium_until']) : time();
+    db()->prepare("UPDATE items SET impulse_balance = impulse_balance - ?, premium_until = ? WHERE id = ?")
+        ->execute([$fromBalance, date('Y-m-d H:i:s', $base + $hours * 3600), $id]);
+    if ($useRef > 0) set_setting('refcredit_' . (int)$user['id'], (string)($refHours - $useRef));
+    echo json_encode(['ok' => true, 'msg' => 'Premium ativado por ' . $hours . 'h neste item.']); exit;
+}
+
+/* ================= PLANOS E CHECKOUT PIX ================= */
+if ($p === 'planos') {
+    $eng = price_engine();
+    $itemId = (int)($_GET['item'] ?? 0);
+    head('Planos de destaque — ' . cfg()['site_name'], 'Destaque seu grupo, canal ou bot do Telegram com impulsos Premium pagos por Pix aqui no site.');
+    echo '<h1>Impulsos Premium</h1><p>Benefícios primeiro: seu item no carrossel Premium da inicial, no topo da categoria, da busca e dos relacionados, com o selo PREMIUM. 1 impulso = 12 horas de destaque, e o saldo fica guardado por item, sem perder.</p>';
+    echo '<div class="grid packs">';
+    foreach ($eng['packs'] as $pk) {
+        echo '<article class="card pack"><h3>' . $pk['impulses'] . ' impulsos</h3><p>' . $pk['hours'] . 'h de Premium (' . round($pk['hours'] / 24, 1) . ' dias)</p>';
+        if ($pk['discount'] > 0) echo '<p class="old">De ' . money($pk['gross']) . ' · Economize ' . rtrim(rtrim(number_format($pk['discount'], 1, ',', '.'), '0'), ',') . '%</p>';
+        echo '<p class="price">' . money($pk['price']) . '</p><p class="meta">' . money($pk['price'] / $pk['impulses']) . ' por impulso</p>';
+        echo '<form method="post" action="/?p=checkout"><input type="hidden" name="impulses" value="' . $pk['impulses'] . '"><input type="hidden" name="item" value="' . $itemId . '"><button class="btn-enter">Continuar para o pagamento</button></form></article>';
+    }
+    echo '</div>';
+    echo '<article class="card pack custom"><h3>Monte seu pacote</h3><p>Arraste e monte do seu jeito: de 1 a 60 impulsos, ' . money($eng['custom_unit']) . ' por impulso.</p>';
+    echo '<form method="post" action="/?p=checkout"><input type="hidden" name="custom" value="1"><input type="hidden" name="item" value="' . $itemId . '"><input type="range" name="impulses" min="1" max="60" step="1" value="4" oninput="document.getElementById(\'cpOut\').textContent=this.value+\' impulsos = \'+(this.value*12)+\'h (\'+(this.value*12/24)+\' dias)\'"><p id="cpOut">4 impulsos = 48h (2 dias)</p><button class="btn-enter">Continuar para o pagamento</button></form></article>';
+    echo '<p class="meta">Pagamento por Pix aqui mesmo nesta página, com ativação automática assim que o pagamento confirma.</p>';
+    foot(); exit;
+}
+if ($p === 'checkout' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    if (!$user) { header('Location: /?p=cadastro'); exit; }
+    $impulses = max(1, min(60, (int)($_POST['impulses'] ?? 0)));
+    $itemId = (int)($_POST['item'] ?? 0) ?: null;
+    $eng = price_engine();
+    $amount = null;
+    foreach ($eng['packs'] as $pk) if ($pk['impulses'] === $impulses && empty($_POST['custom'])) $amount = $pk['price'];
+    if ($amount === null) $amount = round($eng['custom_unit'] * $impulses, 2);
+    $cpf = preg_replace('/\D/', '', (string)($_POST['cpf'] ?? ''));
+    if (strlen($cpf) !== 11) {
+        head('Pagamento — ' . cfg()['site_name'], 'Pagamento por Pix.');
+        echo '<h1>Quase lá</h1><p>Para gerar o Pix, informe o CPF de quem paga (ele é exigido para emitir o Pix e não fica guardado).</p>';
+        echo '<form class="form" method="post" action="/?p=checkout"><input type="hidden" name="impulses" value="' . $impulses . '"><input type="hidden" name="item" value="' . (int)$itemId . '">' . (!empty($_POST['custom']) ? '<input type="hidden" name="custom" value="1">' : '') . '<label>CPF de quem paga<input name="cpf" inputmode="numeric" required placeholder="000.000.000-00"></label><p>Total: <strong>' . money($amount) . '</strong> por ' . $impulses . ' impulso(s)</p><button class="btn-enter">Gerar o Pix</button></form>';
+        foot(); exit;
+    }
+    db()->prepare("INSERT INTO orders (user_id, item_id, impulses, amount) VALUES (?, ?, ?, ?)")->execute([(int)$user['id'], $itemId, $impulses, $amount]);
+    $orderId = (int)db()->lastInsertId();
+    $token = (string)(cfg()['mp_access_token'] ?? '');
+    $qr = $copy = ''; $errMsg = '';
+    if ($token !== '') {
+        $payload = json_encode(['transaction_amount' => $amount, 'description' => cfg()['site_name'] . ' - ' . $impulses . ' impulsos',
+            'payment_method_id' => 'pix', 'external_reference' => 'order-' . $orderId,
+            'notification_url' => site_url('/webhook.php'),
+            'payer' => ['email' => $user['email'], 'identification' => ['type' => 'CPF', 'number' => $cpf]]]);
+        $ch = curl_init('https://api.mercadopago.com/v1/payments');
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_POST => true, CURLOPT_POSTFIELDS => $payload,
+            CURLOPT_HTTPHEADER => ['Content-Type: application/json', 'Authorization: Bearer ' . $token, 'X-Idempotency-Key: order-' . $orderId]]);
+        $resp = curl_exec($ch); $code = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+        $data = json_decode((string)$resp, true);
+        if ($code >= 200 && $code < 300 && !empty($data['id'])) {
+            db()->prepare("UPDATE orders SET mp_payment_id = ? WHERE id = ?")->execute([(string)$data['id'], $orderId]);
+            $qr = $data['point_of_interaction']['transaction_data']['qr_code_base64'] ?? '';
+            $copy = $data['point_of_interaction']['transaction_data']['qr_code'] ?? '';
+        } else { $errMsg = 'Não foi possível gerar o Pix agora. Tente de novo em instantes.'; set_setting('mp_last_error', substr((string)$resp, 0, 400)); }
+    } else { $errMsg = 'Pagamento em configuração final. Volte em instantes.'; }
+    head('Pague com Pix — ' . cfg()['site_name'], 'Pague com Pix sem sair do site.');
+    echo '<h1>Pague com Pix</h1>';
+    if ($errMsg) { echo '<p class="err">' . e($errMsg) . '</p>'; }
+    else {
+        echo '<p>Escaneie o QR Code ou copie o código. Vale por 30 minutos e o destaque ativa sozinho assim que o pagamento confirma.</p>';
+        if ($qr) echo '<img class="qr" src="data:image/png;base64,' . e($qr) . '" alt="QR Code Pix" width="240" height="240">';
+        echo '<label class="copybox">Pix copia e cola<textarea readonly rows="3" onclick="this.select()">' . e($copy) . '</textarea></label>';
+        echo '<p id="payStatus">Aguardando pagamento…</p>';
+        echo '<script>setInterval(function(){fetch("/?p=api-poll&id=' . $orderId . '").then(r=>r.json()).then(j=>{if(j.paid){document.getElementById("payStatus").textContent="Pagamento confirmado! Seus impulsos já estão no item.";}});},5000);</script>';
+    }
+    echo '<p><a href="/?p=painel">Voltar ao Meu Painel</a></p>';
+    foot(); exit;
+}
+if ($p === 'api-poll') {
+    header('Content-Type: application/json');
+    if (!$user) { echo json_encode(['paid' => false]); exit; }
+    $id = (int)($_GET['id'] ?? 0);
+    $st = db()->prepare("SELECT * FROM orders WHERE id = ? AND user_id = ?"); $st->execute([$id, (int)$user['id']]); $o = $st->fetch(PDO::FETCH_ASSOC);
+    if (!$o) { echo json_encode(['paid' => false]); exit; }
+    if ($o['status'] !== 'paid' && !empty($o['mp_payment_id']) && (string)(cfg()['mp_access_token'] ?? '') !== '') {
+        require __DIR__ . '/payments.php';
+        mp_confirm_order((int)$o['id']);
+        $st->execute([$id, (int)$user['id']]); $o = $st->fetch(PDO::FETCH_ASSOC);
+    }
+    echo json_encode(['paid' => $o && $o['status'] === 'paid']); exit;
+}
+
+/* ================= AFILIADOS ================= */
+if ($p === 'afiliados') {
+    if (!$user) { header('Location: /?p=cadastro'); exit; }
+    $link = site_url('/?ref=' . $user['ref_code']);
+    $hours = (int)setting('referral_hours', '1');
+    head('Compartilhe e ganhe — ' . cfg()['site_name'], 'Convide e ganhe impulsos de Premium.');
+    echo '<h1>Compartilhe e ganhe</h1><p>Quando alguém que você convidou publica o primeiro grupo, canal ou bot, <strong>você e a pessoa convidada ganham ' . $hours . 'h de Premium</strong> para usar nos itens de vocês.</p>';
+    echo '<label class="copybox">Seu link de convite<textarea readonly rows="2" onclick="this.select()">' . e($link) . '</textarea></label>';
+    echo '<p class="meta">Vale para pessoas de verdade, em aparelhos diferentes. Seu crédito atual: ' . (int)(setting('refcredit_' . (int)$user['id'], '0')) . 'h.</p>';
+    foot(); exit;
+}
+
+/* ================= ADMIN (4 áreas) ================= */
+if ($p === 'admin') {
+    if (!is_owner($user)) { http_response_code(403); head('Acesso negado', 'Área restrita.'); echo '<h1>Acesso negado</h1><p>Esta área é só da conta do dono do site.</p>'; foot(); exit; }
+    $area = (string)($_GET['area'] ?? 'geral');
+    if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+        $act = (string)($_POST['act'] ?? '');
+        if ($act === 'settings') {
+            foreach (['master_price_12h', 'pack_discount_10', 'pack_discount_30', 'pack_discount_60', 'custom_markup_pct', 'referral_hours', 'referral_monthly_cap'] as $k) {
+                if (isset($_POST[$k])) set_setting($k, preg_replace('/[^0-9.]/', '', str_replace(',', '.', (string)$_POST[$k])));
+            }
+            set_setting('adult_enabled', !empty($_POST['adult_enabled']) ? '1' : '0');
+        } elseif ($act === 'moderate') {
+            $id = (int)($_POST['id'] ?? 0);
+            if (($_POST['do'] ?? '') === 'approve') db()->prepare("UPDATE items SET status='active', link_ok=1 WHERE id=?")->execute([$id]);
+            if (($_POST['do'] ?? '') === 'delete') db()->prepare("UPDATE items SET status='deleted' WHERE id=?")->execute([$id]);
+        } elseif ($act === 'seed-delete' && trim((string)($_POST['command'] ?? '')) === 'apagar garimpados') {
+            db()->prepare("UPDATE items SET status='deleted' WHERE is_seed=1")->execute();
+        }
+        header('Location: /?p=admin&area=' . urlencode($area)); exit;
+    }
+    head('Admin — ' . cfg()['site_name'], 'Painel administrativo.');
+    echo '<h1>Painel administrativo</h1><nav class="admin-nav">';
+    foreach (['geral' => 'Visão geral', 'operacao' => 'Operação', 'comercial' => 'Comercial', 'config' => 'Configurações'] as $k => $lbl) {
+        echo '<a class="' . ($area === $k ? 'on' : '') . '" href="/?p=admin&amp;area=' . $k . '">' . $lbl . '</a>';
+    }
+    echo '</nav>';
+    if ($area === 'geral') {
+        $n = fn($sql) => (int)db()->query($sql)->fetchColumn();
+        echo '<div class="grid"><article class="card"><h3>' . $n("SELECT COUNT(*) FROM items WHERE status='active'") . '</h3><p>itens no ar</p></article>';
+        echo '<article class="card"><h3>' . $n("SELECT COUNT(*) FROM users") . '</h3><p>contas</p></article>';
+        echo '<article class="card"><h3>' . $n("SELECT COALESCE(SUM(clicks),0) FROM items") . '</h3><p>cliques em entrar</p></article>';
+        echo '<article class="card"><h3>' . $n("SELECT COUNT(*) FROM orders WHERE status='paid'") . '</h3><p>pedidos pagos</p></article></div>';
+        echo '<p class="meta">Último erro de pagamento registrado: ' . e((string)setting('mp_last_error', 'nenhum')) . '</p>';
+    } elseif ($area === 'operacao') {
+        echo '<h2>Itens (moderação)</h2>';
+        $rows = db()->query("SELECT * FROM items ORDER BY created_at DESC LIMIT 100")->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($rows as $it) {
+            echo '<article class="card"><h3>' . e((string)$it['title']) . '</h3><p class="meta">' . kind_label((string)$it['kind']) . ' · ' . e((string)$it['category']) . ' · ' . e((string)$it['status']) . ($it['is_seed'] ? ' · GARIMPADO' : '') . ' · ' . (int)$it['clicks'] . ' cliques</p>';
+            echo '<form method="post"><input type="hidden" name="act" value="moderate"><input type="hidden" name="id" value="' . (int)$it['id'] . '"><button name="do" value="approve">Liberar/publicar</button> <button name="do" value="delete" class="btn-danger">Excluir</button></form></article>';
+        }
+        echo '<h2>Usuários</h2>';
+        foreach (db()->query("SELECT name, email, created_at FROM users ORDER BY created_at DESC LIMIT 50")->fetchAll(PDO::FETCH_ASSOC) as $u2) {
+            echo '<p class="meta">' . e((string)$u2['name']) . ' · ' . e((string)$u2['email']) . ' · ' . e((string)$u2['created_at']) . '</p>';
+        }
+        echo '<h2>Apagar garimpados</h2><form method="post"><input type="hidden" name="act" value="seed-delete"><label>Digite o comando<input name="command" placeholder="apagar garimpados"></label><button class="btn-danger">Apagar garimpados</button></form>';
+    } elseif ($area === 'comercial') {
+        $eng = price_engine();
+        echo '<h2>Motor de preço dos impulsos</h2><p>1 impulso = 12h de Premium. O valor-mestre abaixo move todos os pacotes na hora, no site e no checkout.</p>';
+        echo '<form class="form" method="post"><input type="hidden" name="act" value="settings">';
+        echo '<label>Valor-mestre das 12h (R$)<input name="master_price_12h" value="' . e((string)setting('master_price_12h')) . '"></label>';
+        foreach ([10, 30, 60] as $n2) echo '<label>Desconto do pacote de ' . $n2 . ' (%)<input name="pack_discount_' . $n2 . '" value="' . e((string)setting('pack_discount_' . $n2)) . '"></label>';
+        echo '<label>Acréscimo do Monte seu pacote (%)<input name="custom_markup_pct" value="' . e((string)setting('custom_markup_pct')) . '"></label>';
+        echo '<p>Pacotes no ar agora: ' . implode(' · ', array_map(fn($pk) => $pk['impulses'] . ' imp. = ' . money($pk['price']), $eng['packs'])) . '</p>';
+        echo '<button class="btn-enter">Salvar preços</button></form>';
+        echo '<h2>Pedidos</h2>';
+        foreach (db()->query("SELECT * FROM orders ORDER BY created_at DESC LIMIT 50")->fetchAll(PDO::FETCH_ASSOC) as $o) {
+            echo '<p class="meta">#' . (int)$o['id'] . ' · ' . (int)$o['impulses'] . ' impulsos · ' . money((float)$o['amount']) . ' · ' . e((string)$o['status']) . ' · ' . e((string)$o['created_at']) . '</p>';
+        }
+    } else {
+        echo '<h2>Afiliados e área +18</h2><form class="form" method="post"><input type="hidden" name="act" value="settings">';
+        echo '<label>Prêmio do Compartilhe e ganhe (horas pros dois)<input name="referral_hours" value="' . e((string)setting('referral_hours')) . '"></label>';
+        echo '<label>Teto de prêmios por mês por pessoa<input name="referral_monthly_cap" value="' . e((string)setting('referral_monthly_cap')) . '"></label>';
+        echo '<label class="check"><input type="checkbox" name="adult_enabled" ' . (setting('adult_enabled') === '1' ? 'checked' : '') . '> Área Adulto 18+ ligada</label>';
+        echo '<button class="btn-enter">Salvar</button></form>';
+        echo '<h2>Site</h2><p class="meta">Endereço (configuração única no servidor): ' . e(site_url('/')) . '<br>Conta do dono: ' . e((string)cfg()['owner_email']) . '<br>AdSense: SEM AdSense neste site (decisão do dono registrada na Central).<br>E-mail de envio: ' . e((string)(cfg()['mail_from'] ?? '')) . ' — a recuperação de senha é por código na própria tela e não depende de e-mail.</p>';
+    }
+    foot(); exit;
+}
+
+/* ================= PÁGINAS INSTITUCIONAIS ================= */
+$static = [
+    'sobre' => ['Sobre nós', '<p>O ' . e((string)cfg()['site_name']) . ' é um diretório de grupos, canais e bots do Telegram. Quem procura encontra por categoria — figurinhas, amizade, vagas, promoções, futebol, jogos e muito mais — e entra em 1 clique pelo link oficial do Telegram. Quem divulga publica grátis, fica no ar e pode destacar com impulsos Premium pagos por Pix aqui no site, com ativação automática.</p>'],
+    'contato' => ['Contato', '<p>Fale com a gente pelo e-mail <strong>' . e((string)(cfg()['mail_from'] ?? '')) . '</strong>. Respondemos em dias úteis.</p>'],
+    'termos' => ['Termos de Uso', '<p>Ao usar o site você concorda com estes termos. Os itens divulgados são de responsabilidade de quem os cadastra. São proibidos: apostas, pirataria, golpes, spam e qualquer conteúdo ilegal; conteúdo adulto só é aceito na área Adulto 18+. Destaques são vendidos em impulsos (1 impulso = 12 horas de Premium): o pagamento é feito por Pix nesta página, a ativação é automática após a confirmação e o saldo de impulsos fica vinculado ao item escolhido, sem expirar. Em caso de item removido por violação das regras, não há reembolso do período já exibido.</p>'],
+    'privacidade' => ['Política de Privacidade', '<p>Coletamos só o necessário para o site funcionar: sua conta (nome e e-mail), os itens que você divulga e os contadores de visualização e cliques. O CPF informado no pagamento é usado só para emitir o Pix e não fica guardado. Tokens de "manter conectado" são guardados apenas como hash. Você pode pedir a exclusão da sua conta e dos seus dados pelo canal de Contato. Não vendemos seus dados.</p>'],
+    'cookies' => ['Política de Cookies', '<p>Usamos cookies essenciais (login, segurança e fluxos do site), que ficam sempre ligados, e — só com o seu aceite — cookies de análise. Sua escolha fica lembrada por 1 ano.</p><p><button class="btn-ghost" onclick="reverCookies()">Rever minha escolha de cookies</button></p>'],
+];
+if (isset($static[$p])) {
+    [$t, $html] = $static[$p];
+    head($t . ' — ' . cfg()['site_name'], $t . ' do ' . cfg()['site_name'] . '.', '/?p=' . $p);
+    echo '<h1>' . e($t) . '</h1>' . $html;
+    foot(); exit;
+}
+
+http_response_code(404);
+head('Página não encontrada — ' . cfg()['site_name'], 'Página não encontrada.');
+echo '<h1>Página não encontrada</h1><p>Este endereço não existe. <a href="/">Voltar ao início</a></p>';
+foot();

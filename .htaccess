@@ -1,0 +1,13 @@
+RewriteEngine On
+# HTTPS forçado
+RewriteCond %{HTTPS} off
+RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+# Sitemap dinâmico
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
+# Arquivos internos bloqueados
+RewriteRule ^config\.php$ - [F,L]
+RewriteRule ^config\.example\.php$ - [F,L]
+RewriteRule ^data/ - [F,L]
+RewriteRule ^lib\.php$ - [F,L]
+RewriteRule ^payments\.php$ - [F,L]
+Options -Indexes
