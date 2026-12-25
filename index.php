@@ -22,34 +22,44 @@ function head(string $title, string $desc, string $canonical = '/'): void {
     echo '<meta property="og:image" content="' . e(site_url('/assets/logo-achelinks-icone-grupos-telegram.png')) . '">';
     if ($gsc !== '') echo '<meta name="google-site-verification" content="' . e($gsc) . '">';
     echo '<link rel="icon" type="image/png" href="/assets/logo-achelinks-icone-grupos-telegram.png">';
-    echo '<link rel="stylesheet" href="/assets/style.css">';
+    echo '<link rel="stylesheet" href="/assets/style.css?v=255">';
     echo '<script type="application/ld+json">' . json_encode(['@context' => 'https://schema.org', '@type' => 'WebSite',
         'name' => $c['site_name'], 'url' => site_url('/'),
         'potentialAction' => ['@type' => 'SearchAction', 'target' => site_url('/?q={q}'), 'query-input' => 'required name=q']], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . '</script>';
     echo '</head><body>';
-    echo '<header class="top"><a class="brand" href="/"><img src="/assets/logo-achelinks-grupos-telegram.webp" alt="' . e((string)$c['site_name']) . '" width="294" height="84"></a>';
-    echo '<button class="burger" onclick="document.body.classList.toggle(\'menu-open\')" aria-label="Menu">☰</button></header>';
-    echo '<nav class="drawer"><div class="drawer-head"><strong>Menu</strong><button class="x" onclick="document.body.classList.remove(\'menu-open\')" aria-label="Fechar">×</button></div>';
-    echo '<div class="drawer-row"><a class="btn-mini gold" href="/?p=ranking">Ranking</a><a class="btn-mini dark" href="/?p=categoria&amp;slug=adulto-18mais">Espaço +18</a></div>';
-    echo '<p class="drawer-sec">Categorias</p>';
+    $bellSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+    echo '<header><a class="brand" href="/"><img src="/assets/logo-achelinks-grupos-telegram.webp" alt="' . e((string)$c['site_name']) . '" width="294" height="84"></a>';
+    echo '<nav class="top-nav"><a class="nav-bell" href="/?p=painel" aria-label="Notificações" title="Notificações">' . $bellSvg . '</a><a class="btn-painel" href="/?p=painel">Meu Painel</a>';
+    echo '<button class="hamb-btn" type="button" id="tgMenuBtn255" aria-label="Abrir menu" aria-expanded="false"><span></span><span></span><span></span></button></nav></header>';
+    echo '<div class="drawer-overlay" id="tgDrawerOverlay255" hidden></div>';
+    echo '<aside class="side-drawer" id="tgDrawer255" aria-hidden="true" aria-label="Menu lateral"><div class="drawer-head"><strong>Menu</strong><button class="drawer-close" type="button" id="tgDrawerClose255" aria-label="Fechar menu">×</button></div>';
+    echo '<div class="drawer-top247"><a class="drawer-btn247 drawer-rank247" href="/?p=ranking"><span class="drawer-trophy247">🏆</span> Ranking</a><a class="drawer-btn247 drawer-adult247" href="/?p=categoria&amp;slug=adulto-18mais">Espaço <span class="drawer-badge18">+18</span></a></div>';
+    echo '<nav class="drawer-block"><h3>Categorias</h3>';
     foreach (categories() as $cat) {
         if ($cat === 'Adulto 18+') continue;
-        echo '<a href="/?p=categoria&amp;slug=' . slugify($cat) . '">' . e($cat) . '</a>';
+        echo '<a class="drawer-cat" href="/?p=categoria&amp;slug=' . slugify($cat) . '">' . e($cat) . '</a>';
     }
-    echo '<p class="drawer-sec">Conta</p>';
+    echo '</nav><nav class="drawer-block"><h3>Conta</h3>';
     if ($user) {
-        echo '<a href="/?p=painel">Meu Painel</a><a href="/?p=divulgar">Divulgar grupo, canal ou bot</a><a href="/?p=planos">Planos de destaque</a><a href="/?p=afiliados">Compartilhe e ganhe</a><a href="/?p=sair">Sair</a>';
+        echo '<a class="drawer-cat" href="/?p=painel">Meu Painel</a><a class="drawer-cat" href="/?p=divulgar">Divulgar grupo, canal ou bot</a><a class="drawer-cat" href="/?p=planos">Planos de destaque</a><a class="drawer-cat" href="/?p=afiliados">Compartilhe e ganhe</a><a class="drawer-cat" href="/?p=sair">Sair</a>';
     } else {
-        echo '<a href="/?p=entrar">Entrar</a><a href="/?p=cadastro">Criar conta</a><a href="/?p=divulgar">Divulgar grupo, canal ou bot</a><a href="/?p=planos">Planos de destaque</a>';
+        echo '<a class="drawer-cat" href="/?p=entrar">Entrar</a><a class="drawer-cat" href="/?p=cadastro">Criar conta</a><a class="drawer-cat" href="/?p=divulgar">Divulgar grupo, canal ou bot</a><a class="drawer-cat" href="/?p=planos">Planos de destaque</a>';
     }
-    echo '</nav><main>';
+    echo '</nav></aside>';
+    echo '<script>(function(){var b=document.getElementById("tgMenuBtn255"),d=document.getElementById("tgDrawer255"),o=document.getElementById("tgDrawerOverlay255"),c=document.getElementById("tgDrawerClose255");if(!b||!d)return;function open(){d.classList.add("open");d.setAttribute("aria-hidden","false");b.setAttribute("aria-expanded","true");if(o)o.hidden=false;document.body.style.overflow="hidden"}function close(){d.classList.remove("open");d.setAttribute("aria-hidden","true");b.setAttribute("aria-expanded","false");if(o)o.hidden=true;document.body.style.overflow=""}b.addEventListener("click",function(){d.classList.contains("open")?close():open()});if(c)c.addEventListener("click",close);if(o)o.addEventListener("click",close);document.addEventListener("keydown",function(e){if(e.key==="Escape")close()});})();</script><main>';
 }
 function foot(): void {
-    echo '</main><footer class="foot"><img src="/assets/logo-achelinks-grupos-telegram.webp" alt="" width="220" height="63" loading="lazy">';
-    echo '<p>Encontre grupos, canais e bots do Telegram por categoria e entre em 1 clique pelo link oficial do Telegram. Quem tem um grupo, canal ou bot divulga grátis, fica no ar e pode destacar com Pix aqui no site, com ativação automática.</p>';
-    echo '<div class="cols"><div><h4>Produto</h4><a href="/?p=divulgar">Divulgar</a><a href="/?p=painel">Meu Painel</a><a href="/?p=planos">Planos de destaque</a><a href="/?p=afiliados">Compartilhe e ganhe</a><a href="/?p=ranking">Ranking</a></div>';
-    echo '<div><h4>Institucional</h4><a href="/?p=sobre">Sobre</a><a href="/?p=contato">Contato</a><a href="/?p=termos">Termos de Uso</a><a href="/?p=privacidade">Política de Privacidade</a><a href="/?p=cookies">Política de Cookies</a></div></div>';
-    echo '<p class="copy">© ' . date('Y') . ' ' . e((string)cfg()['site_name']) . ' · grupostelegram.achelinks.com.br</p></footer>';
+    $bnHome = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>';
+    $bnTrophy = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v6a5 5 0 0 1-10 0z"/><path d="M7 6H4a2 2 0 0 0 0 4h3M17 6h3a2 2 0 0 1 0 4h-3"/></svg>';
+    $bnPlus = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+    $bnTag = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.3 9.3a1.7 1.7 0 0 0 2.4 0l7-7a1.7 1.7 0 0 0 0-2.4z"/><circle cx="7" cy="7" r="1.6"/></svg>';
+    $bnUser = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></svg>';
+    echo '</main><footer class="footer231"><div class="footer231-inner"><p class="footer231-intro"><strong>' . e((string)cfg()['site_name']) . '</strong> — Encontre grupos, canais e bots do Telegram por categoria e entre em 1 clique pelo link oficial do Telegram. Quem tem um grupo, canal ou bot divulga grátis, fica no ar e pode destacar com Pix aqui no site, com ativação automática.</p>';
+    echo '<div class="footer231-cols"><div class="footer231-col"><h3>Produto</h3><a href="/?p=divulgar">Divulgar</a><a href="/?p=painel">Meu Painel</a><a href="/?p=ranking">Ranking</a><a href="/?p=planos">Planos de destaque</a><a href="/?p=afiliados">Compartilhe e ganhe</a></div>';
+    echo '<div class="footer231-col"><h3>Categorias</h3><a href="/?p=categoria&amp;slug=tecnologia">Tecnologia</a><a href="/?p=categoria&amp;slug=futebol">Futebol</a><a href="/?p=categoria&amp;slug=jogos">Jogos</a><a href="/?p=categoria&amp;slug=figurinhas">Figurinhas</a><a href="/?p=categoria&amp;slug=adulto-18mais">Adulto 18+</a></div>';
+    echo '<div class="footer231-col"><h3>Institucional</h3><a href="/?p=sobre">Sobre</a><a href="/?p=contato">Contato</a><a href="/?p=termos">Termos de Uso</a><a href="/?p=privacidade">Política de Privacidade</a><a href="/?p=cookies">Política de Cookies</a></div></div>';
+    echo '<p class="footer231-legal">© ' . date('Y') . ' ' . e((string)cfg()['site_name']) . ' · grupostelegram.achelinks.com.br</p></div></footer>';
+    echo '<nav class="bottom-nav"><a href="/"><span class="b-icon">' . $bnHome . '</span>Início</a><a href="/?p=ranking"><span class="b-icon">' . $bnTrophy . '</span>Ranking</a><a class="b-center" href="/?p=divulgar"><span class="b-icon">' . $bnPlus . '</span>Divulgar</a><a href="/?p=planos"><span class="b-icon">' . $bnTag . '</span>Planos</a><a href="/?p=painel"><span class="b-icon">' . $bnUser . '</span>Painel</a></nav>';
     echo '<div id="cookiebar" class="cookiebar" hidden><p>Usamos cookies para o site funcionar e melhorar sua experiência.</p><div><button onclick="cookieChoice(\'all\')">Aceitar</button><button onclick="cookieChoice(\'essential\')">Recusar</button><button onclick="document.getElementById(\'cookiecfg\').hidden=false">Configurar</button></div>';
     echo '<div id="cookiecfg" hidden><label><input type="checkbox" checked disabled> Essenciais (sempre ligados)</label><label><input type="checkbox" id="ck-analytics"> Análise</label><button onclick="cookieChoice(document.getElementById(\'ck-analytics\').checked?\'analytics\':\'essential\')">Salvar</button></div></div>';
     echo '<script>function cookieChoice(v){try{localStorage.setItem("tg_cookie_consent",JSON.stringify({v:v,t:Date.now()}));}catch(e){}document.cookie="tg_cookie_consent="+v+";max-age=31536000;path=/;Secure;SameSite=Lax";document.getElementById("cookiebar").hidden=true;}'
@@ -60,14 +70,17 @@ function foot(): void {
 function kind_label(string $k): string { return ['grupo' => 'Grupo', 'canal' => 'Canal', 'bot' => 'Bot'][$k] ?? 'Grupo'; }
 function kind_action(string $k): string { return ['grupo' => 'Entrar no grupo', 'canal' => 'Ver o canal', 'bot' => 'Abrir o bot'][$k] ?? 'Entrar'; }
 function item_url(array $it): string { return '/?p=item&amp;id=' . (int)$it['id']; }
+function kind_btn(string $k): string { return ['grupo' => 'Entrar', 'canal' => 'Ver canal', 'bot' => 'Abrir bot'][$k] ?? 'Entrar'; }
+function eye_svg(): string { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>'; }
 function card(array $it, bool $premiumStyle = false): string {
     $img = $it['image_url'] ?: '/assets/logo-achelinks-icone-grupos-telegram.png';
     $h = '<article class="card' . ($premiumStyle ? ' premium' : '') . '">';
-    if ($premiumStyle) $h .= '<span class="badge-premium">PREMIUM</span>';
-    $h .= '<a class="card-main" href="' . item_url($it) . '"><img class="avatar" src="' . e((string)$img) . '" alt="" width="72" height="72" loading="lazy" onerror="this.src=\'/assets/logo-achelinks-icone-grupos-telegram.png\'">';
-    $h .= '<h3>' . e((string)$it['title']) . '</h3><p class="meta"><span class="kind">' . kind_label((string)$it['kind']) . '</span> · ' . e((string)$it['category']) . '</p>';
-    $h .= '<p class="desc">' . e(mb_strimwidth((string)($it['description'] ?? ''), 0, 140, '…')) . '</p></a>';
-    $h .= '<div class="card-foot"><span class="views" title="Visualizações">👁 ' . (int)$it['views'] . '</span><a class="btn-enter" href="/?p=ir&amp;id=' . (int)$it['id'] . '" rel="nofollow">' . kind_action((string)$it['kind']) . '</a></div></article>';
+    $h .= '<a class="card-main" href="' . item_url($it) . '"><img class="avatar" src="' . e((string)$img) . '" alt="" width="52" height="52" loading="lazy" onerror="this.src=\'/assets/logo-achelinks-icone-grupos-telegram.png\'">';
+    $h .= '<span class="card-info"><h3>' . e((string)$it['title']) . '</h3>';
+    $h .= '<span class="meta"><span class="kind">' . kind_label((string)$it['kind']) . '</span> ' . e((string)$it['category']) . ($premiumStyle ? ' <span class="badge-gold">PREMIUM</span>' : '') . '</span>';
+    $h .= '<span class="meta"><span class="views">' . eye_svg() . (int)$it['views'] . '</span> · <span class="badge-link ' . (!empty($it['link_ok']) ? 'badge-link-ok' : 'badge-link-unknown') . '">' . (!empty($it['link_ok']) ? 'Link funcionando' : 'Link em verificação') . '</span></span>';
+    $h .= '<span class="meta">' . e(mb_strimwidth((string)($it['description'] ?? ''), 0, 90, '…')) . '</span></span></a>';
+    $h .= '<a class="btn-join" href="/?p=ir&amp;id=' . (int)$it['id'] . '" rel="nofollow">' . kind_btn((string)$it['kind']) . '</a></article>';
     return $h;
 }
 function type_filter_row(string $active): string {
@@ -102,9 +115,10 @@ if ($p === 'home') {
     echo '<a class="cat-chip adult" href="/?p=categoria&amp;slug=adulto-18mais">Adulto 18+</a></section>';
     $tw = ["is_adult = 0"]; if ($tipo) $tw[] = "kind = " . db()->quote($tipo);
     $premium = fetch_items(array_merge($tw, ["premium_until > datetime('now')"]), 'premium_until DESC', 10);
-    if ($premium) {
-        echo '<section><h2>Destaques Premium</h2><div class="carousel">' . implode('', array_map(fn($i) => card($i, true), $premium)) . '</div><p class="swipe-hint">deslize para ver mais ›</p></section>';
-    }
+    echo '<section><h2>Grupos Premium</h2><div class="carousel">';
+    if ($premium) echo implode('', array_map(fn($i) => card($i, true), $premium));
+    else echo '<article class="card premium"><a class="card-main" href="/?p=planos"><span class="card-info"><h3>Seu grupo, canal ou bot aqui</h3><span class="meta"><span class="badge-gold">PREMIUM</span></span><span class="meta">Destaque seu item neste espaço Premium e apareça primeiro pra quem procura itens como o seu.</span></span></a><a class="btn-join" href="/?p=planos">Destacar</a></article>';
+    echo '</div><p class="swipe-hint">deslize para ver mais ›</p></section>';
     $hot = fetch_items($tw, 'clicks DESC, views DESC', 8);
     echo '<section><div class="sec-head"><h2>Em alta</h2><a href="/?p=ranking">Ver ranking</a></div><div class="grid">' . implode('', array_map(fn($i) => card($i), $hot)) . '</div></section>';
     $page = max(1, (int)($_GET['pg'] ?? 1));
@@ -197,7 +211,7 @@ if ($p === 'item') {
     echo '<img class="avatar big" src="' . e((string)($it['image_url'] ?: '/assets/logo-achelinks-icone-grupos-telegram.png')) . '" alt="" width="120" height="120" onerror="this.src=\'/assets/logo-achelinks-icone-grupos-telegram.png\'">';
     echo '<h1>' . e((string)$it['title']) . '</h1><p class="meta"><span class="kind">' . kind_label((string)$it['kind']) . '</span> · <a href="/?p=categoria&amp;slug=' . slugify((string)$it['category']) . '">' . e((string)$it['category']) . '</a></p>';
     echo '<p>' . nl2br(e((string)($it['description'] ?? ''))) . '</p>';
-    echo '<p class="stats">👁 ' . (int)$it['views'] . ' visualizações · ' . (int)$it['clicks'] . ' cliques para entrar · Link ' . ($it['link_ok'] ? 'funcionando' : 'em verificação') . '</p>';
+    echo '<p class="stats">' . eye_svg() . (int)$it['views'] . ' visualizações · ' . (int)$it['clicks'] . ' cliques para entrar · Link ' . ($it['link_ok'] ? 'funcionando' : 'em verificação') . '</p>';
     echo '<a class="btn-enter big" href="/?p=ir&amp;id=' . $id . '" rel="nofollow">' . kind_action((string)$it['kind']) . '</a>';
     if ($user) {
         echo '<div class="actions"><form method="post" action="/?p=curtir"><input type="hidden" name="id" value="' . $id . '"><button>' . ($liked ? '❤ Curtido' : '🤍 Curtir') . ' (' . $likeCount . ')</button></form>';
@@ -244,9 +258,20 @@ if ($p === 'ranking') {
     $where = ['is_adult = 0']; if ($tipo) $where[] = 'kind = ' . db()->quote($tipo);
     $rows = fetch_items($where, 'clicks DESC, views DESC', 50);
     if ($rows) {
+        $pod = array_slice($rows, 0, 3); $rest = array_slice($rows, 3);
+        if (count($pod) === 3) {
+            $medals = ['🥇', '🥈', '🥉']; $order = [1, 0, 2];
+            echo '<div class="podium">';
+            foreach ($order as $pi) {
+                $it = $pod[$pi];
+                echo '<div class="pod-card' . ($pi === 0 ? ' first' : '') . '"><span class="pod-medal">' . $medals[$pi] . '</span><img src="' . e((string)($it['image_url'] ?: '/assets/logo-achelinks-icone-grupos-telegram.png')) . '" alt="" width="80" height="80" loading="lazy" onerror="this.src=\'/assets/logo-achelinks-icone-grupos-telegram.png\'"><p class="pod-name">' . e((string)$it['title']) . '</p><span class="pod-clicks">' . (int)$it['clicks'] . ' cliques</span><a class="btn-join" href="/?p=ir&amp;id=' . (int)$it['id'] . '" rel="nofollow">' . kind_btn((string)$it['kind']) . '</a></div>';
+            }
+            echo '</div>';
+            $rows = $rest; $basePos = 3;
+        } else { $basePos = 0; }
         echo '<ol class="ranking">';
         foreach ($rows as $i => $it) {
-            echo '<li><span class="pos">' . ($i + 1) . 'º</span><img src="' . e((string)($it['image_url'] ?: '/assets/logo-achelinks-icone-grupos-telegram.png')) . '" alt="" width="44" height="44" loading="lazy" onerror="this.src=\'/assets/logo-achelinks-icone-grupos-telegram.png\'"><a href="' . item_url($it) . '">' . e((string)$it['title']) . '</a><span class="kind">' . kind_label((string)$it['kind']) . '</span><span>' . (int)$it['clicks'] . ' cliques</span></li>';
+            echo '<li><span class="pos">' . (($basePos ?? 0) + $i + 1) . 'º</span><img src="' . e((string)($it['image_url'] ?: '/assets/logo-achelinks-icone-grupos-telegram.png')) . '" alt="" width="44" height="44" loading="lazy" onerror="this.src=\'/assets/logo-achelinks-icone-grupos-telegram.png\'"><a href="' . item_url($it) . '">' . e((string)$it['title']) . '</a><span class="kind">' . kind_label((string)$it['kind']) . '</span><span>' . (int)$it['clicks'] . ' cliques</span><a class="btn-join" href="/?p=ir&amp;id=' . (int)$it['id'] . '" rel="nofollow">' . kind_btn((string)$it['kind']) . '</a></li>';
         }
         echo '</ol>';
     } else echo '<p>Ainda não há itens no ranking.</p>';

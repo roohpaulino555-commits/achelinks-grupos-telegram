@@ -1,93 +1,840 @@
-*{box-sizing:border-box}
-:root{--blue:#229ED9;--blue2:#2AABEE;--dark:#0E1621;--ink:#17212B;--muted:#6B7B8C;--bg:#F4F8FB;--gold:#F5B301}
-body{margin:0;font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;background:var(--bg);color:var(--ink);overflow-x:hidden}
-a{color:var(--blue);text-decoration:none}
+:root{--green:#2AABEE;--green-d:#146C94;--green-btn:#229ED9;--bg:#fff;--soft:#f4f6f5;--line:#e2e8e5;--ink:#111b16;--muted:#5b6b62;--gold:#f7c948;--gold-bg:#fff7db;--danger:#b3261e}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);line-height:1.5}
+header{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:10px 16px;z-index:10;flex-wrap:wrap}
+.brand{font-weight:900;font-size:1.25rem;text-decoration:none;color:var(--ink);display:flex;gap:8px;align-items:center}
+.brand em{font-style:normal;color:var(--green-btn)}
+.brand .dot{width:32px;height:32px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;font-size:1rem}
+nav{margin-left:auto;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+nav a{text-decoration:none;color:var(--muted);font-weight:600;padding:8px 10px;border-radius:10px}
+.btn-nav{background:var(--green);color:#FFFFFF!important}
+main{max-width:980px;margin:0 auto;padding:16px}
+.hero h1{font-size:1.7rem;letter-spacing:-.02em;margin:10px 0 14px}
+.search{display:flex;gap:8px}
+.search input{flex:1;padding:14px;border:1px solid var(--line);border-radius:12px;font-size:1rem;min-width:0}
+.btn,.btn-sm{background:var(--green-btn);color:#fff;border:none;border-radius:12px;padding:12px 18px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;font-size:.95rem}
+.btn.big{width:100%;text-align:center;padding:16px;font-size:1.05rem;margin:14px 0}
+.btn-ghost{background:#fff;color:#123528!important;opacity:1!important;border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:700;font-size:.95rem;line-height:1.25}
+.adm-act{display:inline-block;background:#fff;color:#123528!important;opacity:1!important;border:1.5px solid #b9cdc0;border-radius:10px;padding:10px 14px;cursor:pointer;font-weight:700;font-size:.95rem;line-height:1.25}
+.adm-act-ok{background:#229ED9;color:#fff!important;border-color:#229ED9}
+.adm-act-danger{background:#fff;color:#b3261e!important;border-color:#e5b4b0}
+.adm-act-neutral{background:#eef2ef;color:#123528!important}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:14px 0;scrollbar-width:none}
+.chips a{flex:none;text-decoration:none;background:var(--soft);border:1px solid var(--line);color:var(--ink);padding:8px 14px;border-radius:999px;font-size:.9rem;font-weight:600}
+section h2{margin:20px 0 10px;font-size:1.2rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.card{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px}
+.card-main{display:flex;align-items:center;gap:10px;text-decoration:none;color:inherit;flex:1;min-width:0}
+.avatar{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none}
+.card-info h3{font-size:1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{color:var(--muted);font-size:.85rem}
+/* Pedido nº 131: registro de atividades do admin COMPACTO — contraido por
+   padrao (so a barrinha), expande/contrai no toque, lista com rolagem
+   interna pra nunca poluir a tela inicial do painel. */
+.acts-compact{border:1px solid var(--line);border-radius:12px;background:var(--soft);margin:14px 0}
+.acts-compact summary{display:flex;align-items:center;gap:8px;padding:10px 14px;cursor:pointer;list-style:none;font-weight:800;font-size:1rem}
+.acts-compact summary::-webkit-details-marker{display:none}
+.acts-compact .acts-count{background:var(--green-btn);color:#fff;font-size:.75rem;font-weight:800;border-radius:999px;padding:1px 8px}
+.acts-compact .acts-toggle{margin-left:auto;font-size:.8rem;font-weight:700;color:var(--green-btn)}
+.acts-compact[open] .acts-toggle{font-size:0}
+.acts-compact[open] .acts-toggle::after{content:"Contrair";font-size:.8rem}
+.acts-compact .acts-list{max-height:220px;overflow-y:auto;padding:0 14px 10px}
+.acts-compact .acts-list .meta{padding:3px 0;border-top:1px solid var(--line)}
+.badge-gold{background:var(--gold-bg);color:#7a5200;border:1px solid var(--gold);font-size:.75rem;font-weight:800;border-radius:999px;padding:2px 8px;display:inline-block}
+.btn-join{background:var(--green);color:#FFFFFF;text-decoration:none;font-weight:800;padding:10px 16px;border-radius:10px;flex:none}
+.box{max-width:640px;margin:10px auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+.box.detail{max-width:640px}
+.box form{display:grid;gap:10px;margin:12px 0}
+.box input,.box select,.box textarea{padding:12px;border:1px solid var(--line);border-radius:10px;font-size:1rem;font-family:inherit;width:100%}
+.box textarea{min-height:110px}
+.err{color:var(--danger);background:#fdeceb;padding:10px;border-radius:10px}
+.ok{color:#146C94;background:#E8F4FB;padding:10px;border-radius:10px}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center;border-top:1px solid var(--line);padding:12px 0;flex-wrap:wrap}
+.row form{display:flex!important;gap:8px;margin:0!important;align-items:center}
+.report{display:flex!important;grid-template-columns:1fr auto;gap:8px}
+footer{max-width:980px;margin:30px auto;padding:16px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line)}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.hero h1{font-size:1.4rem}}
+.banner-top{width:100%;aspect-ratio:2/1;object-fit:cover;border-radius:12px;display:block;margin-bottom:12px}
+.steps{color:var(--muted);font-size:.9rem}
+.steps strong{color:var(--green-btn)}
+.rules-box{border:1px solid var(--line);border-radius:10px;padding:12px;display:grid;gap:8px}
+.rules-box legend{font-weight:700;padding:0 6px}
+.check{display:flex;gap:8px;align-items:center;font-size:.95rem}
+.check input{width:auto!important}
+.box label{display:grid;gap:6px;font-size:.92rem;font-weight:600}
+.avatar.preview{width:72px;height:72px}
+.rules-list{margin:6px 0 0 18px}
+.rules-list li{margin:4px 0}
+.badge-link{font-size:.75rem;font-weight:800;border-radius:999px;padding:2px 8px;display:inline-block;border:1px solid transparent}
+.badge-link-ok{background:#E8F4FB;color:#146C94;border-color:#2AABEE}
+.badge-link-broken{background:#fdeceb;color:#b3261e;border-color:#f2b8b5}
+.badge-link-unknown{background:var(--soft);color:var(--muted);border-color:var(--line)}
+.link-when{color:var(--muted);font-size:.78rem;font-weight:400}
+.link-line{margin-top:4px;display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.link-detail{margin:10px 0 2px}
+.vote-box{border:1px solid var(--line);border-radius:12px;padding:12px;margin:12px 0;background:var(--soft)}
+.vote-box form{display:flex!important;gap:8px;flex-wrap:wrap;margin:8px 0 0!important}
+.alert-link-down{background:#fdeceb;border:1px solid #f2b8b5;color:#7a1a14;border-radius:12px;padding:12px;margin:12px 0;font-size:.95rem}
+.update-link{display:flex!important;gap:8px;margin:8px 0 0!important;flex-wrap:wrap}
+.update-link input{flex:1;min-width:200px;padding:10px;border:1px solid var(--line);border-radius:10px}
+.nav-badge{background:var(--danger);color:#fff;font-size:.72rem;font-weight:800;border-radius:999px;padding:1px 7px;display:inline-block;vertical-align:middle}
+.notif-box{border:1px solid var(--line);border-radius:12px;padding:14px;margin:14px 0;background:var(--soft)}
+.notif-box h2{margin:0 0 8px;font-size:1.05rem}
+.notif{border-top:1px solid var(--line);padding:10px 0}
+.notif:first-of-type{border-top:none}
+.notif p{margin:4px 0}
+.notif-done{opacity:.75}
+.notif form{margin:6px 0 0!important}
+/* Pedido nº 4: visibilidade gratis x pago */
+.card-paid{flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden;border:2px solid var(--gold);background:var(--gold-bg);grid-column:span 1}
+.card-paid-body{display:flex;align-items:center;gap:10px;padding:10px}
+.card-banner{width:100%;aspect-ratio:2/1;object-fit:cover;display:block}
+.avatar-lg{width:64px;height:64px}
+.badge-verified{background:#E8F4FB;color:#146C94;border:1px solid var(--green);font-size:.75rem;font-weight:800;border-radius:999px;padding:2px 8px;display:inline-block}
+.benefits-box{border:1px solid var(--gold);background:var(--gold-bg);border-radius:12px;padding:14px;margin:14px 0}
+.benefits-box h2{margin:0 0 8px;font-size:1.05rem}
+.benefits-box p{margin:6px 0}
+.stats-full{display:block;margin-top:4px}
+/* Pedido nº 5: contagem regressiva do dia gratis */
+.free-countdown{font-weight:700;color:#146C94}
+.free-urgent{color:#b3261e;background:#fdeceb;border-radius:8px;padding:2px 6px;display:inline-block}
+.free-expired{color:#b3261e;background:#fdeceb;border-radius:8px;padding:2px 6px;display:inline-block}
+/* Pedido nº 6: selo dos grupos garimpados (divulgacao gratuita) */
+.badge-garimpado{background:var(--soft);color:var(--green-d);border:1px solid var(--green);font-size:.75rem;font-weight:800;border-radius:999px;padding:2px 8px;display:inline-block}
+/* Agente de SEO: textos de valor, guias e FAQ */
+.seo-text{max-width:820px;text-align:left}
+.seo-text h2{margin:18px 0 8px}
+.seo-text h3{margin:14px 0 6px;font-size:1rem}
+.seo-text p{margin:8px 0}
+.seo-text ul{margin:8px 0 8px 18px}
+.seo-text li{margin:5px 0}
 img{max-width:100%}
-.top{display:flex;align-items:center;justify-content:space-between;background:#fff;padding:8px 14px;position:sticky;top:0;z-index:30;box-shadow:0 1px 6px rgba(14,22,33,.08)}
-.top .brand img{height:44px;width:auto;display:block}
-.burger{background:var(--blue);color:#fff;border:0;border-radius:10px;font-size:20px;padding:6px 12px;cursor:pointer}
-.drawer{position:fixed;inset:0 auto 0 0;width:min(320px,86vw);background:#fff;z-index:40;transform:translateX(-105%);transition:transform .25s;padding:16px;overflow-y:auto;box-shadow:4px 0 18px rgba(0,0,0,.15)}
-body.menu-open .drawer{transform:none}
-.drawer a{display:block;padding:9px 6px;color:var(--ink);border-bottom:1px solid #EEF3F7}
-.drawer-head{display:flex;justify-content:space-between;align-items:center}
-.drawer-head .x{background:#EEF3F7;border:0;border-radius:50%;width:34px;height:34px;font-size:20px;cursor:pointer}
-.drawer-row{display:flex;gap:8px;margin:12px 0}
-.btn-mini{flex:1;text-align:center;border-radius:10px;padding:10px 4px;font-weight:700;font-size:13px;border:0}
-.btn-mini.gold{background:var(--gold);color:#3A2B00}
-.btn-mini.dark{background:var(--dark);color:#fff}
-.drawer-sec{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 0 4px}
-main{max-width:1080px;margin:0 auto;padding:16px 14px 40px}
-.hero{text-align:center;padding:18px 6px 6px}
-.hero h1{font-size:clamp(24px,5vw,38px);margin:6px 0}
-.hero h1 span{color:var(--blue)}
-.search{display:flex;gap:8px;max-width:560px;margin:14px auto}
-.search input{flex:1;padding:14px;border:1.5px solid #D5E5F0;border-radius:14px;font-size:16px;min-width:0}
-.search button,.btn-enter{background:var(--blue);color:#fff;border:0;border-radius:14px;padding:12px 20px;font-weight:700;cursor:pointer;display:inline-block}
-.btn-enter:hover{background:var(--blue2)}
-.btn-ghost{background:#fff;border:1.5px solid var(--blue);color:var(--blue);border-radius:12px;padding:10px 16px;font-weight:600;cursor:pointer;display:inline-block}
-.btn-danger{background:#fff;border:1.5px solid #D33;color:#D33;border-radius:12px;padding:10px 14px;cursor:pointer}
-.types{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:14px 0}
-.type-chip{padding:8px 18px;border-radius:999px;background:#fff;border:1.5px solid #D5E5F0;color:var(--ink);font-weight:600}
+/* Pedido nº 11: grupo expirado sai do feed, mas fica no painel */
+.badge-expired{background:#fdeceb;color:#b3261e;border:1px solid #f2b8b5;font-size:.75rem;font-weight:800;border-radius:999px;padding:2px 8px;display:inline-block}
+.row-expired{background:#fdf6f6;border-radius:12px}
+.alert-expired{background:#fdeceb;border:1px solid #f2b8b5;color:#7a1a14;border-radius:12px;padding:12px;margin:12px 0;font-size:.95rem}
+.expired-box{border:2px solid var(--danger);background:#fdeceb;border-radius:12px;padding:12px;margin:10px 0;font-size:.95rem}
+.expired-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.expired-actions form{margin:0!important}
+.btn-upgrade{background:var(--gold);color:#5c4300!important;border:1px solid #d9a400}
+/* Pedido nº 8: caixa da prorrogacao expressa (+24h por R$ 2,90) */
+/* Pedido nº 7: a mesma caixa vira a oferta completa de extensao, com um
+   botao direto de checkout pra cada opcao (expressa + planos 7/20/30). */
+.express-box{border:2px solid var(--green);background:#E8F4FB;border-radius:12px;padding:12px;margin:10px 0;font-size:.95rem}
+.express-box form{margin-top:8px!important}
+.offer-plans{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+.offer-plans form{margin:0!important}
+
+
+/* Pedido 12: novo visual claro (opcao 1 aprovada) */
+:root{--green:#2AABEE;--green-d:#146C94;--green-btn:#1eb85c;--bg:#F4F8FB;--soft:#f2f5f3}
+body{background:#F4F8FB;padding-bottom:86px}
+header{box-shadow:0 2px 12px rgba(0,0,0,.05);border-bottom:none}
+main{max-width:980px}
+.hero{background:#fff;border-radius:24px;padding:22px 16px 10px;margin-top:8px;box-shadow:0 4px 20px rgba(0,0,0,.05);text-align:center}
+.hero h1{font-size:1.55rem}
+.search{background:#fff;border:2px solid #e6ebe8;border-radius:999px;padding:6px;box-shadow:0 6px 18px rgba(0,0,0,.06);align-items:center}
+.search input{border:none!important;background:transparent;padding:12px 16px;outline:none}
+.search .btn{border-radius:999px;background:var(--green);color:#FFFFFF;padding:12px 22px}
+.cat-row{gap:14px;padding:18px 2px 8px}
+.cat-row a{background:transparent!important;border:none!important;flex-direction:column;display:flex;align-items:center;gap:6px;padding:0!important;font-size:.78rem;max-width:72px;text-align:center;white-space:normal}
+.cat-icon{width:56px;height:56px;border-radius:50%;background:#E8F4FB;display:grid;place-items:center;font-size:1.55rem;box-shadow:0 3px 10px rgba(0,0,0,.07);flex:none}
+section h2{border-left:5px solid var(--green);padding-left:10px;font-size:1.25rem}
+.card{border-radius:16px;padding:9px 11px;box-shadow:0 2px 8px rgba(0,0,0,.04);border-color:#edf0ee}
+.btn-join{background:#D6EFFC;color:#1B87C9;border-radius:999px;padding:9px 15px}
+.card-paid{grid-column:1/-1;border-radius:20px;box-shadow:0 8px 24px rgba(0,0,0,.08)}
+.card-paid .btn-join{background:var(--green);color:#fff}
+.card-banner{aspect-ratio:2/1}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #e6ebe8;display:flex;justify-content:space-around;align-items:flex-end;padding:7px 4px 10px;z-index:60;box-shadow:0 -4px 16px rgba(0,0,0,.06)}
+.bottom-nav a{text-decoration:none;color:#5b6b62;font-weight:700;font-size:.72rem;display:flex;flex-direction:column;align-items:center;gap:2px;flex:1}
+.bottom-nav .b-icon{font-size:1.25rem;line-height:1}
+.bottom-nav a.b-center{color:#1B87C9}
+.bottom-nav a.b-center .b-icon{background:var(--green);color:#fff;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-size:1.5rem;margin-top:-22px;box-shadow:0 6px 14px rgba(42,171,238,.45);border:3px solid #fff}
+footer{padding-bottom:30px}
+@media(max-width:560px){.hero{border-radius:20px}.cat-icon{width:52px;height:52px}}/* Pedido nº 16: tela de Entrar simples, so login e Criar conta embaixo */.auth-box{max-width:440px}.auth-create{border-top:1px solid var(--line);margin-top:18px;padding-top:16px;text-align:center;display:grid;gap:8px;justify-items:center}.btn-create{background:var(--green);color:#FFFFFF;padding:12px 22px}.auth-alt{text-align:center;margin-top:12px}  /* Pedido nº 47 (refina o nº 39): resumo curtinho e mosaico sem altura forcada */ .grid{display:block!important;column-count:2!important;column-gap:12px!important;column-fill:balance} @media(min-width:640px){.grid{column-count:3!important;column-gap:14px!important}} @media(min-width:960px){.grid{column-count:4!important}} .grid>.card{display:flex!important;width:100%!important;height:auto!important;min-height:0!important;margin:0 0 12px!important;break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid} .card-v3{height:auto!important;min-height:0!important} .card-v3 .card-info-box{flex:none!important} .card-v3 .card-info h3{min-height:0!important} .card-summary{display:block!important;min-height:0!important;-webkit-line-clamp:unset!important;overflow:visible!important} .card-v3 .btn-join-card{margin-top:2px!important} @media(max-width:380px){.grid{column-gap:9px}.grid>.card{margin-bottom:9px!important}}
+/* Pedido nº 15: ilustracoes (icones SVG) no lugar de emojis + site bonito e organizado */
+.ic{width:1.12em;height:1.12em;vertical-align:-.16em;flex:none}
+.ic-cat{width:30px;height:30px;color:#1B87C9}
+.ic-nav{width:22px;height:22px}
+.ic-h2{width:23px;height:23px;color:#229ED9}
+main{padding:20px 16px 10px}
+main section{margin:0 0 32px}
+section h2{display:flex;align-items:center;gap:9px;margin:28px 0 14px;font-size:1.28rem;letter-spacing:-.01em}
+.hero{padding:26px 18px 16px;margin-top:4px}
+.hero h1{margin:4px 0 16px}
+.cat-row{gap:16px;padding:20px 2px 4px}
+.cat-row a{max-width:76px}
+.cat-icon{background:#E8F4FB;border:1px solid #CDEAF9;box-shadow:0 3px 10px rgba(10,122,66,.08)}
+.grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;align-items:stretch}
+.card{height:100%;min-height:80px;padding:12px 14px}
+.card-main{align-items:center}
+.card-info{min-width:0}
+.card-info h3{line-height:1.25}
+.card-info .meta{margin-top:2px}
+.badge-gold,.badge-verified,.badge-link,.badge-expired,.badge-garimpado{display:inline-flex;align-items:center;gap:4px;vertical-align:middle}
+.btn,.btn-sm{display:inline-flex;align-items:center;gap:6px;justify-content:center}
+.bottom-nav .b-icon{display:grid;place-items:center;line-height:1}
+.bottom-nav a.b-center .b-icon .ic{color:#fff;width:24px;height:24px}
+.box{margin:14px auto;padding:22px}
+.empty-state{text-align:center;display:grid;justify-items:center;gap:8px;padding:30px 20px}
+.empty-state .ic-empty{width:74px;height:74px;padding:16px;border-radius:50%;background:#E8F4FB;color:#1B87C9;box-sizing:border-box}
+.notif-box,.benefits-box{margin:16px 0}
+.row{padding:14px 0}
+.express-box,.expired-box,.offer-plans{margin-top:10px}
+footer{margin-top:36px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.card{min-height:0}section h2{font-size:1.18rem;margin:24px 0 12px}main section{margin:0 0 26px}}  /* Pedido nº 47 (refina o nº 39): resumo curtinho e mosaico sem altura forcada */ .grid{display:block!important;column-count:2!important;column-gap:12px!important;column-fill:balance} @media(min-width:640px){.grid{column-count:3!important;column-gap:14px!important}} @media(min-width:960px){.grid{column-count:4!important}} .grid>.card{display:flex!important;width:100%!important;height:auto!important;min-height:0!important;margin:0 0 12px!important;break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid} .card-v3{height:auto!important;min-height:0!important} .card-v3 .card-info-box{flex:none!important} .card-v3 .card-info h3{min-height:0!important} .card-summary{display:block!important;min-height:0!important;-webkit-line-clamp:unset!important;overflow:visible!important} .card-v3 .btn-join-card{margin-top:2px!important} @media(max-width:380px){.grid{column-gap:9px}.grid>.card{margin-bottom:9px!important}}
+
+/* Pedido nº 19: cabecalho bonito e organizado — logo oficial a esquerda,
+   poucos itens bem espacados, DIVULGAR GRUPO em destaque (verde forte,
+   bem visivel) e Entrar discreto ao lado. Sem itens amontoados/duplicados. */
+.site-header{display:block;position:sticky;top:0;z-index:50;background:#fff;box-shadow:0 2px 14px rgba(20,80,120,.07);border-bottom:1px solid #eef2ef;padding:0}
+.header-inner{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:16px;padding:10px 16px}
+.brand{display:flex;align-items:center;flex:none;line-height:0}
+.brand-logo{height:56px;width:auto;display:block}
+.top-nav{margin-left:auto;display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+.top-nav a{text-decoration:none;white-space:nowrap}
+.nav-plain{color:#44564c;font-weight:600;font-size:.95rem;padding:9px 10px;border-radius:999px}
+.btn-divulgar{background:#2AABEE;color:#04331b!important;font-weight:800;font-size:.98rem;padding:12px 20px;border-radius:999px;box-shadow:0 4px 14px rgba(42,171,238,.45);letter-spacing:.01em}
+.btn-divulgar:active{transform:scale(.98)}
+@media(max-width:560px){.header-inner{gap:10px;padding:9px 12px}.brand-logo{height:46px}.nav-plain{padding:8px 6px;font-size:.9rem}.btn-divulgar{padding:11px 15px;font-size:.92rem}}  /* Pedido nº 47 (refina o nº 39): resumo curtinho e mosaico sem altura forcada */ .grid{display:block!important;column-count:2!important;column-gap:12px!important;column-fill:balance} @media(min-width:640px){.grid{column-count:3!important;column-gap:14px!important}} @media(min-width:960px){.grid{column-count:4!important}} .grid>.card{display:flex!important;width:100%!important;height:auto!important;min-height:0!important;margin:0 0 12px!important;break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid} .card-v3{height:auto!important;min-height:0!important} .card-v3 .card-info-box{flex:none!important} .card-v3 .card-info h3{min-height:0!important} .card-summary{display:block!important;min-height:0!important;-webkit-line-clamp:unset!important;overflow:visible!important} .card-v3 .btn-join-card{margin-top:2px!important} @media(max-width:380px){.grid{column-gap:9px}.grid>.card{margin-bottom:9px!important}}
+@media(max-width:380px){.brand-logo{height:40px}.btn-divulgar{padding:10px 12px}}
+
+/* Pedido nº 20: imagem GRANDE e botao ENTRAR bem grande nos cartoes e na
+   pagina do grupo, contador de visualizacoes e selo VIP forte pra quem paga.
+   Cartao vertical: imagem no topo (banner ou foto grande), nome, contadores
+   e botao Entrar em largura total. VIP: moldura dourada grossa, faixa VIP
+   sobre a imagem, selo dourado cheio e botao dourado. */
+.card-v2{flex-direction:column;align-items:stretch;gap:0;padding:0;overflow:hidden}
+.card-photo{position:relative;display:block;line-height:0}
+.card-photo-img{width:100%;aspect-ratio:2/1;object-fit:cover;display:block;background:var(--soft)}
+.card-body{padding:12px 14px 14px;display:grid;gap:10px}
+.card-v2 .card-main{display:block}
+.card-v2 .card-info h3{font-size:1.08rem;white-space:normal}
+.card-stats{display:flex;align-items:center;gap:5px;margin-top:3px}
+.btn-join-big{display:block;text-align:center;background:var(--green);color:#04331b;font-weight:800;font-size:1.12rem;padding:16px 18px;border-radius:14px;text-decoration:none;box-shadow:0 6px 16px rgba(42,171,238,.35);letter-spacing:.01em}
+.btn-join-big:active{transform:scale(.99)}
+.card-vip{border:3px solid var(--gold);background:linear-gradient(180deg,#fffbe8,#fff);box-shadow:0 10px 26px rgba(217,164,0,.22)}
+.btn-join-vip{background:linear-gradient(180deg,#ffd94d,#f7c948);color:#4a3200;box-shadow:0 6px 16px rgba(217,164,0,.4)}
+.vip-ribbon{position:absolute;top:10px;left:10px;display:inline-flex;align-items:center;gap:5px;background:linear-gradient(180deg,#ffd94d,#f5b800);color:#4a3200;font-weight:900;font-size:.92rem;letter-spacing:.06em;padding:7px 14px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.28);border:1px solid #d9a400;line-height:1}
+.badge-vip{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(180deg,#ffd94d,#f5b800);color:#4a3200;border:1px solid #d9a400;font-size:.85rem;font-weight:900;letter-spacing:.05em;border-radius:999px;padding:4px 12px;vertical-align:middle}
+.badge-vip-lg{font-size:1.05rem;padding:8px 18px}
+/* Pedido nº 115: selo PREMIUM do plano pago ativo no cartao do grupo */
+.badge-premium{display:inline-flex;align-items:center;gap:5px;background:linear-gradient(180deg,#ffd94d,#f5b800);color:#4a3200;border:1px solid #d9a400;font-size:.78rem;font-weight:900;letter-spacing:.07em;border-radius:999px;padding:4px 12px;vertical-align:middle;box-shadow:0 3px 8px rgba(217,164,0,.28)}
+.card-premium-row{margin:6px 0 0;text-align:center}
+.detail-head{display:flex;gap:16px;align-items:center;margin:6px 0 4px}
+.detail-photo{width:118px;height:118px;border-radius:24px;object-fit:cover;flex:none;box-shadow:0 6px 18px rgba(0,0,0,.12);background:var(--soft)}
+.detail-name{font-size:1.45rem;line-height:1.2;letter-spacing:-.01em}
+.detail-badges{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.stats-line{margin-top:8px;color:var(--muted);font-size:.95rem;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.stats-line strong{color:var(--ink)}
+.btn-join-xl{font-size:1.25rem;padding:20px 18px;border-radius:16px;box-shadow:0 8px 20px rgba(18,140,126,.35)}
+@media(max-width:560px){.detail-head{gap:12px}.detail-photo{width:96px;height:96px;border-radius:20px}.detail-name{font-size:1.25rem}.btn-join-big{font-size:1.08rem;padding:15px}}  /* Pedido nº 47 (refina o nº 39): resumo curtinho e mosaico sem altura forcada */ .grid{display:block!important;column-count:2!important;column-gap:12px!important;column-fill:balance} @media(min-width:640px){.grid{column-count:3!important;column-gap:14px!important}} @media(min-width:960px){.grid{column-count:4!important}} .grid>.card{display:flex!important;width:100%!important;height:auto!important;min-height:0!important;margin:0 0 12px!important;break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid} .card-v3{height:auto!important;min-height:0!important} .card-v3 .card-info-box{flex:none!important} .card-v3 .card-info h3{min-height:0!important} .card-summary{display:block!important;min-height:0!important;-webkit-line-clamp:unset!important;overflow:visible!important} .card-v3 .btn-join-card{margin-top:2px!important} @media(max-width:380px){.grid{column-gap:9px}.grid>.card{margin-bottom:9px!important}}
+
+
+/* Pedido nº 22: responsivo travado — sem deslizar pros lados */
+html,body{overflow-x:hidden!important;width:100%;max-width:100%}
+body{position:relative}
+*,*::before,*::after{box-sizing:border-box}
+img,video,iframe,embed,object,table,svg{max-width:100%}
+pre,code{max-width:100%;overflow-x:auto}
+main,footer,.header-inner,.hero,.box,.grid,.card,.card-body,.seo-text{min-width:0;max-width:100%}
+.grid{grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr))}
+.chips,.cat-row{max-width:100%}
+.search,.row,.detail-head,.stats-line,.link-line,.offer-plans,.expired-actions{flex-wrap:wrap}
+.search input,.update-link input,.box input,.box select,.box textarea{min-width:0;max-width:100%}
+.card-info,.meta,.box,.seo-text p,.seo-text li{overflow-wrap:break-word}
+.card-info h3{overflow-wrap:anywhere}
+.top-nav{min-width:0;flex-wrap:wrap;justify-content:flex-end}
+.brand{min-width:0;flex-shrink:1}
+.brand-logo{max-width:48vw;height:auto;max-height:56px;object-fit:contain}
+.banner-top,.card-banner,.card-photo-img{max-width:100%}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.header-inner{flex-wrap:wrap}.brand-logo{max-height:46px}}  /* Pedido nº 47 (refina o nº 39): resumo curtinho e mosaico sem altura forcada */ .grid{display:block!important;column-count:2!important;column-gap:12px!important;column-fill:balance} @media(min-width:640px){.grid{column-count:3!important;column-gap:14px!important}} @media(min-width:960px){.grid{column-count:4!important}} .grid>.card{display:flex!important;width:100%!important;height:auto!important;min-height:0!important;margin:0 0 12px!important;break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid} .card-v3{height:auto!important;min-height:0!important} .card-v3 .card-info-box{flex:none!important} .card-v3 .card-info h3{min-height:0!important} .card-summary{display:block!important;min-height:0!important;-webkit-line-clamp:unset!important;overflow:visible!important} .card-v3 .btn-join-card{margin-top:2px!important} @media(max-width:380px){.grid{column-gap:9px}.grid>.card{margin-bottom:9px!important}}
+@media(max-width:380px){.brand-logo{max-height:40px}}
+
+/* Pedido nº 30: tag NOVO nas primeiras 24h do grupo */
+.badge-new{display:inline-flex;align-items:center;background:#e02424;color:#fff;font-size:.75rem;font-weight:900;letter-spacing:.06em;border-radius:999px;padding:2px 9px;vertical-align:middle}
+.new-ribbon{position:absolute;top:10px;right:10px;display:inline-flex;align-items:center;background:#e02424;color:#fff;font-weight:900;font-size:.85rem;letter-spacing:.06em;padding:6px 13px;border-radius:999px;box-shadow:0 4px 12px rgba(0,0,0,.28);line-height:1}
+
+/* Pedido nº 31: grupos LADO A LADO em grade — foto REDONDA em cima e
+   quadradinho de informacoes embaixo (nome, cliques, botao Entrar no fim).
+   Mobile-first: 2 colunas no celular, 3 no tablet, 4 no desktop.
+   VIP/pago mantem o destaque MAIOR do nº 20 (2 colunas, dourado). */
+.grid{grid-template-columns:repeat(2,1fr);gap:12px;align-items:stretch}
+@media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr);gap:14px}}
+@media(min-width:960px){.grid{grid-template-columns:repeat(4,1fr)}}
+.card-v3{flex-direction:column;align-items:stretch;gap:0;padding:14px 10px 10px;overflow:visible;text-align:center;height:100%}
+.card-round{position:relative;display:block;width:96px;height:96px;margin:0 auto;line-height:0;flex:none}
+.card-round-img{width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;background:var(--soft);border:3px solid #E8F4FB;box-shadow:0 4px 14px rgba(20,80,120,.14)}
+.vip-ribbon-round{top:auto;bottom:-8px;left:50%;transform:translateX(-50%);font-size:.78rem;padding:5px 11px;white-space:nowrap}
+.new-ribbon-round{top:-4px;right:-14px;font-size:.72rem;padding:5px 10px}
+.card-info-box{margin-top:12px;background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:12px 10px;display:flex;flex-direction:column;gap:8px;flex:1}
+.card-v3 .card-main{display:block;text-align:center}
+.card-v3 .card-info h3{font-size:.98rem;white-space:normal;line-height:1.3}
+.card-v3 .card-stats{display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;margin-top:4px;font-size:.82rem}
+.card-v3 .card-stats strong{color:#1B87C9}
+.card-v3 .link-line{justify-content:center}
+.btn-join-card{display:block;margin-top:auto;text-align:center;background:var(--green);color:#04331b;font-weight:800;font-size:.98rem;padding:13px 10px;border-radius:12px;text-decoration:none;box-shadow:0 4px 12px rgba(42,171,238,.35)}
+.btn-join-card:active{transform:scale(.99)}
+.card-vip-lg{grid-column:span 2}
+.card-vip-lg .card-round,.card-vip-lg .card-round-img{width:128px;height:128px}
+.card-vip-lg .card-info h3{font-size:1.12rem}
+.card-vip-lg .btn-join-card{font-size:1.08rem;padding:16px 12px}
+@media(max-width:380px){.grid{gap:9px}.card-round,.card-round-img{width:84px;height:84px}.card-vip-lg .card-round,.card-vip-lg .card-round-img{width:112px;height:112px}.btn-join-card{font-size:.92rem;padding:12px 8px}} /* Pedido nº 39: GRADE UNIFORME e cartao enxuto — todos os cartoes do mesmo tamanho, lado a lado (2 colunas no celular, 3 no tablet, 4 no desktop); nome e resuminho cortados em 2 linhas; botao Entrar sempre no fim do cartao (margin-top:auto); VIP nao ocupa mais 2 colunas. */ .grid{grid-template-columns:repeat(2,1fr)!important;gap:12px!important;align-items:stretch!important} @media(min-width:640px){.grid{grid-template-columns:repeat(3,1fr)!important}} @media(min-width:960px){.grid{grid-template-columns:repeat(4,1fr)!important}} .card-v3{display:flex!important;flex-direction:column!important;align-items:stretch!important;height:100%!important;text-align:center} .card-vip-lg{grid-column:auto!important} .card-v3 .card-info-box{margin-top:12px;background:#f2f5f3;border:1px solid #e2e8e5;border-radius:14px;padding:12px 10px;display:flex;flex-direction:column;gap:8px;flex:1} .card-v3 .card-main{display:block;text-align:center;text-decoration:none;color:inherit} .card-v3 .card-info h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.55em} .card-summary{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.85rem;line-height:1.35;color:#5b6b62;margin:0;min-height:2.7em} .card-v3 .card-stats{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:2px;font-size:.82rem} .card-v3 .btn-join-card{margin-top:auto}
+
+/* Pedido nº 32: carrossel de banners retangulares na inicial (embaixo das
+   categorias, antes dos grupos) + gestao dos banners no admin. Banner largo
+   e baixo (3:1), passa sozinho e com o dedo (rolagem com snap). */
+.banner-carousel{margin:18px 0 6px;max-width:100%}
+.bc-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;border-radius:16px;scrollbar-width:none;-webkit-overflow-scrolling:touch;box-shadow:0 4px 16px rgba(20,80,120,.10);background:#E8F4FB}
+.bc-track::-webkit-scrollbar{display:none}
+.bc-slide{flex:0 0 100%;scroll-snap-align:start;line-height:0;display:block;min-width:0}
+.bc-slide img{width:100%;aspect-ratio:3/1;object-fit:cover;display:block;background:#E8F4FB}
+.bc-dots{display:flex;gap:6px;justify-content:center;margin-top:8px}
+.bc-dot{width:9px;height:9px;border-radius:50%;border:none;background:#cfe3d6;cursor:pointer;padding:0}
+.bc-dot.on{background:#1B87C9}
+.banner-admin-thumb{width:100%;max-width:420px;aspect-ratio:3/1;object-fit:cover;border-radius:10px;display:block;margin:6px 0;border:1px solid var(--line)}
+.banner-admin-item{border-top:1px solid var(--line);padding:14px 0}
+
+/* Pedido nº 43: (1) CARTAO INTEIRO CLICAVEL — o link .card-link cobre o
+   cartao todo via ::after (stretched link); o botao Entrar fica acima da
+   camada e segue direto pro convite. Cursor de clique e toque com leve
+   elevacao deixam claro que o cartao todo e tocavel.
+   (2) PAGINA DO GRUPO bonita e organizada (opcao 1 aprovada: branco/cinza
+   claro, verde WhatsApp, mobile-first): cabecalho centralizado com foto
+   grande redonda, selos e categoria em chip, contadores em caixinhas,
+   botao ENTRAR enorme, secoes Sobre/Regras em blocos separados, caixa de
+   ajuda (link funcionou?/denunciar) discreta e caixa de marketing
+   "Divulgue seu grupo tambem" levando pra ?p=cadastrar-grupo. */
+.card-clickable{position:relative;cursor:pointer;transition:transform .12s ease,box-shadow .12s ease}
+.card-clickable:active{transform:scale(.985)}
+.card-clickable .card-link{position:static;color:inherit;text-decoration:none}
+.card-clickable .card-link::after{content:"";position:absolute;inset:0;border-radius:inherit;z-index:1}
+.card-clickable .btn-join-card{position:relative;z-index:2}
+.detail-v2{max-width:680px;padding:0;overflow:hidden}
+.detail-back{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:#1B87C9;font-weight:700;font-size:.92rem;margin:2px 0 12px}
+.detail-hero{text-align:center;padding:22px 18px 18px;background:linear-gradient(180deg,#E8F4FB,#fff)}
+.detail-hero .banner-top{margin:-22px -18px 16px;width:calc(100% + 36px);max-width:none;border-radius:0}
+.detail-photo-lg{width:132px;height:132px;border-radius:50%;object-fit:cover;display:block;margin:0 auto;background:#f2f5f3;border:4px solid #fff;box-shadow:0 8px 22px rgba(20,80,120,.18)}
+.detail-hero .detail-name{font-size:1.55rem;margin:12px 0 0}
+.detail-cat{display:inline-block;margin-top:8px;background:#fff;border:1px solid #CDEAF9;color:#1B87C9;font-weight:700;font-size:.85rem;padding:5px 13px;border-radius:999px;text-decoration:none}
+.detail-hero .detail-badges{justify-content:center}
+.detail-stats{display:flex;gap:10px;justify-content:center;margin:16px 0 4px;flex-wrap:wrap}
+.detail-stat{background:#fff;border:1px solid #e2e8e5;border-radius:14px;padding:10px 16px;min-width:118px}
+.detail-stat strong{display:block;font-size:1.25rem;color:#1B87C9;line-height:1.15}
+.detail-stat span{font-size:.8rem;color:#5b6b62}
+.detail-join{padding:4px 18px 20px}
+.detail-join .btn-join-xl{display:block;text-align:center;text-decoration:none}
+.detail-join .link-detail{text-align:center;margin:10px 0 0}
+.detail-section{border-top:1px solid #edf0ee;padding:18px}
+.detail-section h2{border:none;padding:0;margin:0 0 10px;font-size:1.15rem;display:block}
+.detail-section p{line-height:1.6;margin:0}
+.detail-section .rules-list{margin:0;padding-left:20px;line-height:1.6}
+.detail-help{padding:0 18px 18px}
+.detail-promo{margin:0 18px 20px;background:linear-gradient(180deg,#E8F4FB,#f4faf6);border:1px solid #CDEAF9;border-radius:16px;padding:18px;text-align:center}
+.detail-promo h2{border:none;padding:0;margin:0 0 6px;font-size:1.15rem;display:block}
+.detail-promo p{margin:0 0 12px;color:#44564c;line-height:1.5}
+.detail-promo .btn{display:inline-block;text-decoration:none}
+@media(max-width:560px){.detail-photo-lg{width:112px;height:112px}.detail-hero .detail-name{font-size:1.35rem}.detail-stat{min-width:104px;padding:9px 12px}}  /* Pedido nº 47 (refina o nº 39): resumo curtinho e mosaico sem altura forcada */ .grid{display:block!important;column-count:2!important;column-gap:12px!important;column-fill:balance} @media(min-width:640px){.grid{column-count:3!important;column-gap:14px!important}} @media(min-width:960px){.grid{column-count:4!important}} .grid>.card{display:flex!important;width:100%!important;height:auto!important;min-height:0!important;margin:0 0 12px!important;break-inside:avoid;-webkit-column-break-inside:avoid;page-break-inside:avoid} .card-v3{height:auto!important;min-height:0!important} .card-v3 .card-info-box{flex:none!important} .card-v3 .card-info h3{min-height:0!important} .card-summary{display:block!important;min-height:0!important;-webkit-line-clamp:unset!important;overflow:visible!important} .card-v3 .btn-join-card{margin-top:2px!important} @media(max-width:380px){.grid{column-gap:9px}.grid>.card{margin-bottom:9px!important}}
+
+/* Pedido nº 48: foto quadrada pro redondinho + previa ao vivo no cadastro */ .photo-guide{border:1.5px dashed #2AABEE;background:#f4faf6;border-radius:14px;padding:12px 14px;margin:12px 0;line-height:1.5;font-size:.94rem;color:#24352b} .photo-guide strong{color:#1B87C9} .pv-wrap{margin:20px 0 6px} .pv-title{font-size:1.12rem;margin:0 0 4px;border:none;padding:0} .pv-card{max-width:250px;margin:10px auto 4px;cursor:default} .pv-card .btn-join-card{cursor:default}
+
+/* Pedido nº 50: logo empilhada oficial nas telas de entrar/criar conta */
+.auth-logo{display:block;width:150px;max-width:60vw;height:auto;margin:2px auto 14px}
+
+/* Pedido nº 62: GRADE DE VERDADE lado a lado, sem buraco vazio */
+body .grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:12px!important;align-items:stretch!important;grid-auto-flow:dense!important;column-count:auto!important;column-gap:normal!important;column-fill:balance!important}
+@media(min-width:640px){body .grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}}
+@media(min-width:960px){body .grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}}
+@media(max-width:380px){body .grid{gap:9px!important}}
+body .grid>.card{display:flex!important;width:auto!important;height:100%!important;min-height:0!important;margin:0!important;break-inside:auto!important;-webkit-column-break-inside:auto!important;page-break-inside:auto!important}
+body .card-v3{height:100%!important;min-height:0!important}
+body .card-v3 .card-info-box{flex:1!important}
+body .card-v3 .btn-join-card{margin-top:auto!important}
+body .card-vip-lg{grid-column:auto!important}
+
+/* Pedido nº 63: Perguntas frequentes em CAIXINHAS que expandem ao clicar.
+   Fechada mostra so a pergunta; clicou, abre a resposta; clicou de novo,
+   fecha (details/summary nativo, sem JavaScript). Pagina limpa e curta. */
+.faq-box{border:1px solid var(--line);border-radius:14px;background:#fff;margin:10px 0;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.faq-box[open]{border-color:#bfe8cd;background:#fbfefd}
+.faq-q{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px;font-weight:700;font-size:1rem;line-height:1.35;color:var(--ink);-webkit-tap-highlight-color:transparent}
+.faq-q::-webkit-details-marker{display:none}
+.faq-q::marker{content:""}
+.faq-q::after{content:"";flex:none;width:10px;height:10px;border-right:2.5px solid #1B87C9;border-bottom:2.5px solid #1B87C9;transform:rotate(45deg);transition:transform .18s ease;margin-right:4px}
+.faq-box[open] .faq-q::after{transform:rotate(225deg)}
+.faq-q:active{background:#E8F4FB}
+.faq-a{margin:0!important;padding:0 16px 16px;color:#44564c;line-height:1.6;border-top:1px solid #edf0ee;padding-top:12px}
+.faq-more{margin-top:14px!important}
+@media(max-width:560px){.faq-q{padding:14px 14px;font-size:.98rem}.faq-a{padding:0 14px 14px;padding-top:12px}}
+
+/* Pedido nº 68 (SEO/CLS, tarefa #33): espaco reservado com proporcao fixa
+   pra TODA imagem, junto dos width/height no HTML — a pagina nao pula
+   enquanto as fotos carregam (lazy-load mantido). */
+.card-round-img{aspect-ratio:1/1}
+.card-round{aspect-ratio:1/1}
+.detail-photo-lg{aspect-ratio:1/1}
+.avatar{aspect-ratio:1/1}
+.banner-top{aspect-ratio:2/1}
+.bc-slide img{aspect-ratio:3/1}
+.banner-admin-thumb{aspect-ratio:3/1}
+.auth-logo{aspect-ratio:900/587}
+.brand-logo{aspect-ratio:2646/763}
+img[width][height]{height:auto}
+.card-round-img,.detail-photo-lg{height:auto}
+.card-round .card-round-img{height:100%}
+
+/* Pedido nº 88: icones um pouco maiores, aproveitando o espaco */
+.ic{width:1.3em;height:1.3em}
+.ic-cat{width:40px;height:40px}
+.cat-icon{width:68px;height:68px}
+.cat-row a{max-width:88px}
+.ic-nav{width:27px;height:27px}
+.ic-h2{width:28px;height:28px}
+.bottom-nav a.b-center .b-icon{width:54px;height:54px;margin-top:-26px}
+.bottom-nav a.b-center .b-icon .ic{width:30px;height:30px}
+.empty-state .ic-empty{width:88px;height:88px;padding:20px}
+@media(max-width:380px){.cat-icon{width:62px;height:62px}.ic-cat{width:36px;height:36px}}
+
+/* Pedido nº 90: frases digitando no titulo da home */
+.hero-type{display:inline-block;min-height:1.25em}
+.type-caret{display:inline-block;width:3px;height:.92em;background:#1B87C9;margin-left:4px;border-radius:2px;vertical-align:-.08em;animation:heroTypeBlink .75s step-end infinite}
+@keyframes heroTypeBlink{0%,100%{opacity:1}50%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.type-caret{animation:none}}
+
+/* Pedido nº 102: botao Publicar gratis NUNCA sobreposto a previa —
+   previa fora do formulario, com altura livre e sem capturar cliques;
+   botao em barra propria, largura total, acima de qualquer camada. */
+.pv-wrap{margin:22px 0 10px;clear:both}
+.pv-card{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important;pointer-events:none}
+.publish-bar{margin:18px 0 4px;clear:both}
+.btn-publish{display:block;width:100%;padding:17px 18px;font-size:1.1rem;position:relative;z-index:5;text-align:center}
+.reg-error{display:none;background:#fdeceb;color:#7a1a14;border:1px solid #f2b8b5;border-radius:12px;padding:12px 14px;font-weight:600;margin:0 0 12px;line-height:1.5}
+.btn-publish-free{background:#fff;color:#1B87C9!important;border:2px solid #2AABEE}
+
+/* Pedido nº 116: botoes de categoria de volta ao tamanho MENOR (compacto,
+   como antes do aumento do nº 88) — circulo, icone, largura e espacamento
+   reduzidos, proporcionais ao restante da pagina, legiveis no celular. */
+.cat-row{gap:10px;padding:12px 2px 4px}
+.cat-row a{max-width:64px;font-size:.74rem;gap:4px;line-height:1.2}
+.cat-icon{width:48px;height:48px}
+.ic-cat{width:26px;height:26px}
+.chips{gap:6px;padding:10px 0}
+.chips a{padding:6px 11px;font-size:.85rem}
+@media(max-width:380px){.cat-icon{width:44px;height:44px}.ic-cat{width:24px;height:24px}.cat-row a{max-width:60px}}
+
+/* Pedido nº 132: inicial reorganizada — Premium em CARROSSEL (um grupo por
+   slide, desliza pro lado), Em Alta e Recentes em LISTA VERTICAL (um abaixo
+   do outro), Em Alta com 4 + "Ver mais". Selo do pago e so Premium. */
+.premium-carousel{max-width:100%}
+.premium-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:4px 2px 8px}
+.premium-track::-webkit-scrollbar{display:none}
+.premium-slide{flex:0 0 100%;scroll-snap-align:start;min-width:0;padding:0 4px;display:flex}
+.premium-slide .card{flex:1 1 auto;width:100%;max-width:520px;margin:0 auto}
+.premium-dots{display:flex;gap:6px;justify-content:center;margin-top:2px}
+.premium-dot{width:9px;height:9px;border-radius:50%;border:none;background:#e8d48a;cursor:pointer;padding:0}
+.premium-dot.on{background:#d9a400}
+.premium-hint{text-align:center;color:#8a6d00;font-size:.85rem;font-weight:700;margin:7px 0 0}
+.home-list{display:flex!important;flex-direction:column;gap:12px;column-count:auto!important}
+.home-list .card-v3{flex-direction:row!important;align-items:center!important;text-align:left!important;height:auto!important;padding:12px 14px!important;gap:12px}
+.home-list .card-round{width:76px;height:76px;margin:0;flex:none}
+.home-list .card-round-img{width:76px;height:76px}
+.home-list .card-info-box{margin-top:0!important;flex:1 1 auto!important;min-width:0}
+.home-list .card-v3 .card-main{display:block;text-align:left}
+.home-list .card-v3 .card-info h3{min-height:0!important;text-align:left;font-size:1rem}
+.home-list .card-v3 .card-stats{justify-content:flex-start!important}
+.home-list .card-premium-row{text-align:left}
+.home-list .card-summary{text-align:left}
+.home-list .btn-join-card{margin-top:6px!important}
+.home-more{margin-top:12px}
+.home-more summary{list-style:none;cursor:pointer;display:block;text-align:center;background:#E8F4FB;color:#1B87C9;font-weight:800;font-size:.98rem;padding:13px 16px;border-radius:12px;border:1px solid #CDEAF9;-webkit-tap-highlight-color:transparent}
+.home-more summary::-webkit-details-marker{display:none}
+.home-more summary::marker{content:""}
+.home-more .home-list{margin-top:12px}
+@media(max-width:380px){.home-list .card-round,.home-list .card-round-img{width:64px;height:64px}.home-list .card-v3{padding:10px 11px!important;gap:10px}}
+/* Pedido nº 132: cartao pago usa as classes Premium (mesmo visual dourado) */
+.card-premium{border:3px solid #f7c948;background:linear-gradient(180deg,#fffbe8,#fff);box-shadow:0 10px 26px rgba(217,164,0,.22)}
+.btn-join-premium{background:linear-gradient(180deg,#ffd94d,#f7c948)!important;color:#4a3200!important;box-shadow:0 6px 16px rgba(217,164,0,.4)}
+
+/* Pedido nº 133: secao Premium no design APROVADO v4 — carrossel logo
+   abaixo das categorias, cartao mais ESTREITO que a tela (o proximo
+   aparece pela metade, convidando a deslizar), creme clarinho, borda
+   dourada fina, brilho dourado suave num canto, sombra quente discreta,
+   foto redonda com anel dourado, selo PREMIUM dourado pequeno (so ele),
+   nome em letra elegante (serifada), resumo curto, cliques e botao
+   verde "Entrar no grupo". Bolinha ativa vira pilula dourada. */
+.home-premium h2{border-left:none;padding-left:0}
+.premium-head{display:flex;align-items:center;gap:10px;margin:26px 0 12px;flex-wrap:wrap}
+.premium-crown{color:#d9a400;display:grid;place-items:center;flex:none}
+.premium-crown .ic{width:30px;height:30px}
+.premium-head h2{margin:0;font-size:1.55rem;letter-spacing:-.01em}
+.premium-sub{color:#7c8a81;font-size:.94rem;font-weight:600}
+.premium-track{gap:12px;padding:8px 2px 12px;scroll-padding-left:2px}
+.premium-slide{flex:0 0 86%;max-width:520px;padding:0;display:flex}
+@media(min-width:700px){.premium-slide{flex-basis:47%}}
+.pcard{position:relative;flex:1 1 auto;width:100%;background:linear-gradient(140deg,#fffdf5 0%,#fff8e6 58%,#fffdf7 100%);border:1.5px solid #e6c566;border-radius:22px;padding:18px 16px 16px;box-shadow:0 10px 24px rgba(190,145,20,.15);overflow:hidden;display:flex;flex-direction:column}
+.pcard::before{content:"";position:absolute;top:-52px;right:-52px;width:160px;height:160px;border-radius:50%;background:radial-gradient(circle,rgba(247,201,72,.42),rgba(247,201,72,0) 70%);pointer-events:none}
+.pcard-top{display:flex;gap:14px;align-items:flex-start;position:relative}
+.pcard-photo{flex:none;line-height:0}
+.pcard-photo img{width:104px;height:104px;border-radius:50%;object-fit:cover;display:block;background:#fdf3d0;border:3px solid #e9c766;box-shadow:0 0 0 3px #fff3cf,0 6px 14px rgba(190,145,20,.25)}
+.pcard-head{flex:1;min-width:0}
+.pcard-badge-row{margin:0 0 8px;text-align:right}
+.pcard .badge-premium{background:linear-gradient(180deg,#ffd94d,#f0b90b);border-color:#d9a400;box-shadow:0 3px 8px rgba(217,164,0,.30)}
+.pcard-name{font-family:Georgia,'Times New Roman',serif;font-size:1.48rem;line-height:1.16;font-weight:700;color:#14231a;margin:0;overflow-wrap:break-word}
+.pcard-summary{margin:8px 0 0;color:#5c665e;font-size:.97rem;line-height:1.45}
+.pcard-clicks{margin:auto 0 0;padding-top:14px;color:#77837a;font-size:.92rem;display:flex;align-items:center;gap:6px;position:relative}
+.pcard-clicks .ic{width:1.15em;height:1.15em}
+.pcard-join{position:relative;z-index:2;margin-top:10px;display:flex;align-items:center;justify-content:center;gap:8px;background:#1fb457;color:#fff;font-weight:800;font-size:1.06rem;padding:15px 16px;border-radius:13px;text-decoration:none;box-shadow:0 6px 16px rgba(31,180,87,.35)}
+.pcard-join:active{transform:scale(.99)}
+.pcard-join .ic{width:1.2em;height:1.2em}
+.premium-dots{gap:7px;margin-top:4px}
+.premium-dot{width:8px;height:8px;background:#eadfae;transition:all .2s ease}
+.premium-dot.on{width:22px;border-radius:99px;background:#d9a400}
+.premium-hint{color:#9a958a;font-size:.88rem;font-weight:600}
+@media(max-width:380px){.pcard-photo img{width:88px;height:88px}.pcard-name{font-size:1.3rem}.premium-head h2{font-size:1.4rem}}
+
+/* Pedido nº 143: EM ALTA e RECENTES no DESIGN ANTERIOR (lista simples e
+   limpa): cartao branco discreto, borda fina cinza, foto redonda, nome,
+   resuminho, contador e botao Entrar verde. NENHUM cartao amarelo/premium
+   nessas secoes — o amarelo e exclusivo do carrossel Premium (.pcard). */
+.home-list .card,.home-list .card-v3{background:#fff!important;border:1px solid #edf0ee!important;border-radius:16px!important;box-shadow:0 2px 8px rgba(0,0,0,.04)!important;background-image:none!important}
+.home-list .card-premium-row,.home-list .badge-premium{display:none!important}
+.home-list .btn-join-card,.home-list .btn-join-premium{background:#2AABEE!important;background-image:none!important;color:#04331b!important;box-shadow:0 4px 12px rgba(42,171,238,.35)!important}
+
+/* Pedido nº 144 (esclarecimento do nº 143): o DESIGN ANTERIOR do Em Alta
+   e dos Recentes e o cartao VERTICAL DA BOLINHA — foto REDONDA no cartao,
+   INFORMACOES EMBAIXO dela (nome, resuminho e contador) e botao ENTRAR
+   tambem EMBAIXO. NAO e o cartao horizontal de foto do lado (.home-list,
+   do nº 132, sai dessas duas secoes). Cores NORMAIS do site (branco,
+   cinza claro e verde WhatsApp) — sem amarelo/premium, que e so do
+   carrossel Premium (.pcard). Vale so pras secoes da inicial que usam
+   .home-grid144 (Em Alta e Recentes); busca/categoria seguem como estao. */
+.home-grid144{display:grid!important;grid-template-columns:repeat(2,1fr)!important;gap:12px!important;column-count:auto!important;align-items:stretch}
+@media(min-width:640px){.home-grid144{grid-template-columns:repeat(3,1fr)!important}}
+@media(min-width:960px){.home-grid144{grid-template-columns:repeat(4,1fr)!important}}
+@media(max-width:380px){.home-grid144{gap:9px!important}}
+.home-grid144>.card,.home-grid144>.card-v3{display:flex!important;flex-direction:column!important;align-items:stretch!important;text-align:center!important;width:auto!important;height:100%!important;min-height:0!important;margin:0!important;padding:14px 10px 10px!important;background:#fff!important;background-image:none!important;border:1px solid #edf0ee!important;border-radius:16px!important;box-shadow:0 2px 8px rgba(0,0,0,.04)!important;break-inside:auto}
+.home-grid144 .card-round{position:relative;display:block;width:96px!important;height:96px!important;margin:0 auto!important;flex:none;line-height:0}
+.home-grid144 .card-round-img{width:96px!important;height:96px!important;border-radius:50%!important;object-fit:cover}
+@media(max-width:380px){.home-grid144 .card-round,.home-grid144 .card-round-img{width:84px!important;height:84px!important}}
+.home-grid144 .card-info-box{margin-top:12px!important;flex:1!important;display:flex;flex-direction:column;gap:8px;background:#f2f5f3;border:1px solid #e2e8e5;border-radius:14px;padding:12px 10px;min-width:0}
+.home-grid144 .card-main{display:block!important;text-align:center!important}
+.home-grid144 .card-info h3{text-align:center!important;font-size:.98rem;line-height:1.3;min-height:0!important}
+.home-grid144 .card-summary{text-align:center!important}
+.home-grid144 .card-stats{justify-content:center!important;text-align:center}
+.home-grid144 .card-premium-row,.home-grid144 .badge-premium{display:none!important}
+.home-grid144 .btn-join-card{display:block;margin-top:auto!important;text-align:center;background:#2AABEE!important;background-image:none!important;color:#04331b!important;box-shadow:0 4px 12px rgba(42,171,238,.35)!important}
+.home-more .home-grid144{margin-top:12px}
+
+/* Pedido nº 145: paginacao dos Recentes — 10 por pagina, contador
+   "Pagina X de Y" no meio, Anterior/Proxima nas pontas, nas cores
+   normais do site (verde WhatsApp). Sem rolagem infinita. */
+.recentes-pager{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:14px;flex-wrap:wrap}
+.pager-info{font-weight:700;color:#44564c;font-size:.95rem;text-align:center;flex:1}
+.pager-btn{display:inline-flex;align-items:center;gap:6px;background:#2AABEE;color:#04331b;font-weight:800;font-size:.95rem;padding:12px 18px;border-radius:999px;text-decoration:none;box-shadow:0 4px 12px rgba(42,171,238,.35)}
+.pager-btn:active{transform:scale(.98)}
+.recentes-pager .pager-btn:only-of-type{margin-left:auto}
+@media(max-width:380px){.pager-btn{padding:11px 14px;font-size:.9rem}}
+
+/* Pedido nº 150: nomes das categorias NAO se misturam no carrossel */
+.cat-row{gap:14px!important;padding:14px 4px 8px!important}
+.cat-row a{flex:0 0 78px!important;width:78px!important;min-width:78px!important;max-width:78px!important;font-size:.70rem!important;line-height:1.15!important;gap:5px!important;padding:0 2px!important;overflow:hidden!important}
+.cat-row a>span:last-child{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden!important;text-overflow:ellipsis;width:100%;max-width:100%;text-align:center;white-space:normal!important;overflow-wrap:break-word;word-break:normal;min-height:2.3em}
+@media(max-width:380px){.cat-row{gap:12px!important}.cat-row a{flex-basis:74px!important;width:74px!important;min-width:74px!important;max-width:74px!important;font-size:.68rem!important}}
+
+
+/* Pedido nº 155: cartao PREMIUM do carrossel COMPACTO e ALINHADO. */
+.home-premium .premium-track{align-items:stretch}
+.home-premium .premium-slide{height:auto}
+.home-premium .pcard{height:100%;padding:12px 14px;border-radius:18px;gap:10px}
+.home-premium .pcard::before{top:-64px;right:-64px;width:130px;height:130px}
+.home-premium .pcard-top{gap:12px;align-items:center}
+.home-premium .pcard-photo img{width:72px;height:72px;border-width:2.5px;box-shadow:0 0 0 2px #fff3cf,0 4px 10px rgba(190,145,20,.22)}
+.home-premium .pcard-badge-row{margin:0 0 4px;text-align:left}
+.home-premium .pcard .badge-premium{font-size:.7rem;padding:3px 10px}
+.home-premium .pcard-name{font-size:1.18rem;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.home-premium .pcard-summary{margin:4px 0 0;font-size:.9rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis}
+.home-premium .pcard-foot{margin-top:auto;padding-top:10px;border-top:1px solid rgba(217,164,0,.18);display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:2}
+.home-premium .pcard-clicks{margin:0;padding-top:0;font-size:.85rem;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
+.home-premium .pcard-join{margin-top:0;flex:none;font-size:.95rem;padding:10px 16px;border-radius:11px;box-shadow:0 4px 12px rgba(31,180,87,.30)}
+@media(max-width:380px){.home-premium .pcard{padding:11px 12px}.home-premium .pcard-photo img{width:64px;height:64px}.home-premium .pcard-name{font-size:1.08rem}.home-premium .pcard-join{font-size:.9rem;padding:9px 13px}.home-premium .pcard-clicks{font-size:.8rem}}
+
+/* Pedido nº 161: logo do ADMIN igual a da pagina inicial (mesmo arquivo
+   logo-achelinks-grupos-whatsapp.webp), compacta e alinhada ao sininho
+   e ao perfil. A regra global img[width][height]{height:auto} vencia o
+   height:46px do admin (sem max-height, como a .brand-logo da home tem),
+   entao a logo estourava num quadrado enorme e parecia quebrada. Aqui o
+   tamanho fica travado com !important, acima daquela regra. */
+.adm-brand{flex:none!important;line-height:0;max-width:200px}
+.adm-brand img,.adm-logo{height:46px!important;width:auto!important;max-height:46px!important;max-width:190px!important;object-fit:contain!important;display:block!important;aspect-ratio:auto!important;background:transparent!important}
+@media(max-width:560px){.adm-brand img,.adm-logo{height:40px!important;max-height:40px!important;max-width:165px!important}}
+
+/* Pedido 162: cartao Premium mockup v7 */
+.premium-head{margin:8px 0 12px!important;flex-wrap:nowrap}
+.premium-head h2{font-size:1.6rem!important;font-weight:800}
+.premium-crown .ic{width:32px;height:32px}
+.premium-sub{display:none!important}
+.home-premium .premium-track{align-items:stretch}
+.home-premium .premium-slide{display:flex;height:auto}
+.home-premium .pcard{height:100%;display:flex;flex-direction:column;background:linear-gradient(150deg,#fffef9 0%,#fff8e1 55%,#fffdf4 100%);border:1.5px solid #ecd27c;border-radius:26px;padding:20px 18px 16px;box-shadow:0 10px 24px rgba(190,145,20,.14);gap:0}
+.home-premium .pcard::before{top:-64px;right:-64px;width:140px;height:140px}
+.home-premium .pcard-top{display:flex;gap:14px;align-items:flex-start;position:relative;margin-bottom:14px}
+.home-premium .pcard-photo-wrap{position:relative;flex:none;margin-top:18px;line-height:0}
+.home-premium .pcard-badge-onphoto{position:absolute;top:-18px;left:50%;transform:translateX(-50%);z-index:3;line-height:1}
+.home-premium .pcard-badge-onphoto .badge-premium{font-size:.68rem;padding:4px 11px;letter-spacing:.08em;box-shadow:0 4px 10px rgba(217,164,0,.35);white-space:nowrap}
+.home-premium .pcard-photo{display:block;line-height:0}
+.home-premium .pcard-photo img{width:96px;height:96px;border-radius:50%;object-fit:cover;display:block;border:3px solid #e9c766;box-shadow:0 0 0 3px #fff3cf,0 6px 14px rgba(190,145,20,.25)}
+.home-premium .pcard-head{flex:1;min-width:0;padding-top:16px}
+.home-premium .pcard-name{font-family:inherit;font-size:1.32rem;line-height:1.18;font-weight:800;color:#12261a;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.home-premium .pcard-summary{margin:7px 0 0;font-size:.94rem;line-height:1.42;color:#66706a;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.home-premium .pcard-foot{margin-top:auto;padding-top:13px;margin-bottom:0;border-top:1px solid rgba(217,164,0,.20);display:flex;align-items:center;justify-content:space-between;gap:10px;position:relative;z-index:2}
+.home-premium .pcard-clicks{margin:0;padding-top:0;font-size:.9rem;color:#77837a;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.home-premium .pcard-join{margin-top:0;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:7px;background:#1fb457;color:#fff;font-weight:800;font-size:.98rem;padding:12px 17px;border-radius:13px;text-decoration:none;box-shadow:0 5px 14px rgba(31,180,87,.32)}
+@media(max-width:380px){.home-premium .pcard{padding:17px 14px 14px}.home-premium .pcard-photo img{width:84px;height:84px}.home-premium .pcard-name{font-size:1.18rem}.home-premium .pcard-join{font-size:.9rem;padding:11px 13px}.home-premium .pcard-clicks{font-size:.82rem}.premium-head h2{font-size:1.45rem!important}}
+
+/* Pedido 164: CORRECAO FINAL do 163 — mockup v9 (substitui a posicao do
+   selo dos pedidos 162 e 163). Selo PREMIUM DENTRO do cartao, EM CIMA da
+   foto do grupo, alinhado a esquerda (sobre a foto), com UM POUCO DE
+   DISTANCIA: nao encosta na foto (12px abaixo do selo) nem na borda do
+   cartao (o respiro vem do padding do cartao, 20px no topo e 18px na
+   esquerda). O selo volta ao fluxo normal do cartao (sem absoluto e sem
+   vazar pra fora da borda). Todo o resto igual ao v9: sem subtitulo,
+   titulo Premium mais pra cima, cartao creme de borda dourada, foto mais
+   embaixo, nome em letra limpa, descricao em 2 linhas, impressoes a
+   esquerda e botao Entrar a direita. */
+.home-premium .pcard{overflow:hidden;margin-top:0}
+.home-premium .pcard-badge-top{position:static;transform:none;align-self:flex-start;display:inline-flex;margin:0 0 12px 2px;z-index:2;line-height:1;pointer-events:none}
+.home-premium .pcard-badge-top .badge-premium{font-size:.72rem;padding:5px 14px;letter-spacing:.1em;box-shadow:0 4px 12px rgba(217,164,0,.38);white-space:nowrap}
+.home-premium .pcard-badge-onphoto{display:none!important}
+.home-premium .pcard-photo-wrap{margin-top:0}
+.home-premium .pcard-top{align-items:flex-start;margin-bottom:14px}
+.home-premium .pcard-head{padding-top:2px}
+.home-premium .premium-track{padding-top:8px}
+@media(max-width:380px){.home-premium .pcard-badge-top{margin-bottom:10px}.home-premium .pcard-badge-top .badge-premium{font-size:.68rem;padding:4px 11px}}
+
+/* Pedido 165: AJUSTE FINAL do cartao Premium — mockup v10 (substitui a
+   referencia dos pedidos 162, 163 e 164). Unica mudanca em relacao ao
+   v9: o selo PREMIUM um pouquinho mais pra ESQUERDA. Sai o margin-left
+   de 2px do pedido 164 e a borda esquerda do selo passa a alinhar
+   exatamente com a borda esquerda da foto do grupo (as duas nascem na
+   mesma linha vertical, a do padding esquerdo do cartao: 18px no
+   padrao e 14px em telas de ate 380px). Todo o resto igual ao v9:
+   selo dentro do cartao, em cima da foto, com 12px de distancia dela. */
+.home-premium .pcard-badge-top{margin:0 0 12px 0}
+@media(max-width:380px){.home-premium .pcard-badge-top{margin:0 0 10px 0}}
+
+
+/* Pedido 166: TEXTURA PREMIUM no fundo do cartao — mockup v11 */
+.home-premium .pcard{isolation:isolate;background:linear-gradient(118deg,rgba(255,255,255,0) 18%,rgba(255,255,255,.65) 40%,rgba(247,201,72,.22) 52%,rgba(255,255,255,0) 66%),radial-gradient(130% 95% at 88% -10%,rgba(247,201,72,.26),rgba(247,201,72,0) 55%),radial-gradient(90% 70% at -10% 110%,rgba(247,201,72,.14),rgba(247,201,72,0) 60%),linear-gradient(155deg,#fffef9 0%,#fdf3d0 46%,#fff8e1 74%,#fffdf4 100%);border:1.5px solid #ecd27c;box-shadow:0 10px 24px rgba(190,145,20,.16)}
+.home-premium .pcard::before{content:"";position:absolute;top:-26px;right:-30px;width:236px;height:168px;border-radius:0;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 84'%3E%3Cg fill='none' stroke='%23d9a400' stroke-opacity='.14' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M14 66 L8 26 L38 44 L60 16 L82 44 L112 26 L106 66 Z'/%3E%3Cpath d='M14 74 H106'/%3E%3C/g%3E%3Cg fill='%23d9a400' fill-opacity='.10'%3E%3Ccircle cx='8' cy='20' r='5'/%3E%3Ccircle cx='60' cy='10' r='5'/%3E%3Ccircle cx='112' cy='20' r='5'/%3E%3C/g%3E%3C/svg%3E") no-repeat center/contain;pointer-events:none;z-index:0}
+.home-premium .pcard::after{content:"";position:absolute;inset:0;border-radius:inherit;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1 L14.2 9.8 L23 12 L14.2 14.2 L12 23 L9.8 14.2 L1 12 L9.8 9.8 Z' fill='%23e9b949' fill-opacity='.55'/%3E%3C/svg%3E") no-repeat 76% 9%/13px 13px,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1 L14.2 9.8 L23 12 L14.2 14.2 L12 23 L9.8 14.2 L1 12 L9.8 9.8 Z' fill='%23e9b949' fill-opacity='.45'/%3E%3C/svg%3E") no-repeat 94% 56%/9px 9px,url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1 L14.2 9.8 L23 12 L14.2 14.2 L12 23 L9.8 14.2 L1 12 L9.8 9.8 Z' fill='%23e9b949' fill-opacity='.40'/%3E%3C/svg%3E") no-repeat 58% 93%/10px 10px,radial-gradient(circle,rgba(217,164,0,.20) 1.2px,rgba(217,164,0,0) 2.2px) 88% 30%/26px 26px no-repeat,radial-gradient(circle,rgba(217,164,0,.16) 1px,rgba(217,164,0,0) 2px) 30% 88%/22px 22px no-repeat;pointer-events:none;z-index:0}
+.home-premium .pcard-top{z-index:2}
+.home-premium .pcard-badge-top{z-index:2}
+
+/* Pedido nº 167: APROVADO FINAL — secao Premium EXATAMENTE no design do
+   mockup v11 (cartao-premium-achegrupo-mockup-v11.webp), aprovado pelo
+   dono em 2026-12-24 09:33. Consolida e SUBSTITUI os pedidos 162 a 166.
+   Titulo: so coroa dourada + "Premium", sem subtitulo. Cartao creme de
+   borda dourada fina COM TEXTURA (brilho dourado suave em diagonal,
+   coroa de marca d'agua quase invisivel no canto superior direito e
+   brilhinhos discretos — textura do nº 166 mantida). Selo dourado
+   PREMIUM DENTRO do cartao, em cima da foto com uma distancialha e um
+   pouquinho pra esquerda (borda esquerda do selo alinhada a da foto).
+   Foto redonda mais embaixo, alinhada ao texto. Nome em letra limpa
+   (sem serifa). Descricao em 2 linhas. Impressoes a esquerda e botao
+   verde "Entrar no grupo" a direita, sobre a linha fina dourada.
+   Mesma altura em todos os cartoes do carrossel. */
+.premium-head{margin:10px 0 12px!important;gap:9px;flex-wrap:nowrap}
+.premium-head h2{font-size:1.68rem!important;font-weight:800;color:#0f2418;letter-spacing:-.015em}
+.premium-crown{color:#e0a800}
+.premium-crown .ic{width:34px;height:34px}
+.premium-sub{display:none!important}
+.home-premium .premium-track{align-items:stretch}
+.home-premium .premium-slide{display:flex;height:auto}
+.home-premium .pcard{height:100%;display:flex;flex-direction:column;gap:0;padding:20px 18px 16px;border-radius:26px;border:1.5px solid #ecd27c;isolation:isolate;background:linear-gradient(118deg,rgba(255,255,255,0) 18%,rgba(255,255,255,.65) 40%,rgba(247,201,72,.22) 52%,rgba(255,255,255,0) 66%),radial-gradient(130% 95% at 88% -10%,rgba(247,201,72,.26),rgba(247,201,72,0) 55%),radial-gradient(90% 70% at -10% 110%,rgba(247,201,72,.14),rgba(247,201,72,0) 60%),linear-gradient(155deg,#fffef9 0%,#fdf3d0 46%,#fff8e1 74%,#fffdf4 100%);box-shadow:0 10px 24px rgba(190,145,20,.16);overflow:hidden}
+.home-premium .pcard-badge-top{position:static;transform:none;align-self:flex-start;display:inline-flex;margin:0 0 12px 0;z-index:2;line-height:1;pointer-events:none}
+.home-premium .pcard-badge-top .badge-premium{font-size:.76rem;padding:7px 16px;letter-spacing:.1em;background:linear-gradient(180deg,#ffd94d,#f5b800);border:1px solid #d9a400;color:#5c4300;box-shadow:0 4px 12px rgba(217,164,0,.38);white-space:nowrap}
+.home-premium .pcard-top{display:flex;gap:14px;align-items:flex-start;position:relative;z-index:2;margin-bottom:0}
+.home-premium .pcard-photo{display:block;flex:none;line-height:0}
+.home-premium .pcard-photo img{width:112px;height:112px;border-radius:50%;object-fit:cover;display:block;background:#fdf3d0;border:3px solid #eec95e;box-shadow:0 0 0 3px #fff3cf,0 6px 14px rgba(190,145,20,.25)}
+.home-premium .pcard-head{flex:1;min-width:0;padding-top:4px}
+.home-premium .pcard-name{font-family:inherit;font-size:1.42rem;line-height:1.16;font-weight:800;letter-spacing:-.01em;color:#0f2418;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:break-word}
+.home-premium .pcard-summary{margin:7px 0 0;font-size:.97rem;line-height:1.45;color:#68736c;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.home-premium .pcard-foot{margin-top:auto;padding-top:14px;border-top:1px solid rgba(190,145,20,.22);display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:2}
+.home-premium .pcard-top{margin-bottom:16px}
+.home-premium .pcard-clicks{margin:0;padding-top:0;font-size:.94rem;color:#6f7a72;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.home-premium .pcard-join{margin-top:0;flex:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;background:#20b757;color:#fff;font-weight:800;font-size:1.02rem;padding:14px 20px;border-radius:14px;text-decoration:none;box-shadow:0 6px 16px rgba(32,183,87,.35)}
+.home-premium .pcard-join:active{transform:scale(.99)}
+@media(max-width:380px){.home-premium .pcard{padding:17px 14px 14px}.home-premium .pcard-photo img{width:100px;height:100px}.home-premium .pcard-name{font-size:1.28rem}.home-premium .pcard-join{font-size:.95rem;padding:12px 16px}.home-premium .pcard-clicks{font-size:.85rem}.premium-head h2{font-size:1.5rem!important}.premium-crown .ic{width:30px;height:30px}} 
+
+/* Pedido 174 */ 
+.home-premium .pcard::before{top:-10px;right:-12px;width:118px;height:84px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 84'%3E%3Cg fill='none' stroke='%23d9a400' stroke-opacity='.07' stroke-width='2.4' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M14 66 L8 26 L38 44 L60 16 L82 44 L112 26 L106 66 Z'/%3E%3Cpath d='M14 74 H106'/%3E%3C/g%3E%3Cg fill='%23d9a400' fill-opacity='.05'%3E%3Ccircle cx='8' cy='20' r='5'/%3E%3Ccircle cx='60' cy='10' r='5'/%3E%3Ccircle cx='112' cy='20' r='5'/%3E%3C/g%3E%3C/svg%3E") no-repeat center/contain} 
+.home-premium .pcard-house169 .pcard-house-foot174{margin-top:0;padding-top:12px;display:flex;align-items:stretch;justify-content:stretch;gap:0} 
+.home-premium .pcard-house169 .pcard-house-join174{flex:1 1 auto;width:100%;max-width:100%;box-sizing:border-box;margin-top:0;white-space:nowrap;overflow:visible;text-align:center;font-size:1rem;padding:13px 10px} 
+@media(max-width:380px){.home-premium .pcard-house169 .pcard-house-join174{font-size:.93rem;padding:12px 8px;gap:6px}}
+
+/* Pedido nº 185: cabecalho limpo + gaveta lateral de categorias */
+.hamb-btn{flex:none;display:flex;flex-direction:column;justify-content:center;gap:5px;width:42px;height:42px;padding:10px;border:none;border-radius:50%;background:#E8F4FB;cursor:pointer}.hamb-btn span{display:block;height:2.5px;border-radius:2px;background:#1B87C9}.drawer-overlay{position:fixed;inset:0;background:rgba(14,22,33,.45);z-index:90}.side-drawer{position:fixed;top:0;left:0;bottom:0;width:min(300px,84vw);background:#fff;z-index:95;transform:translateX(-105%);transition:transform .25s ease;box-shadow:8px 0 28px rgba(20,80,120,.18);overflow-y:auto;padding:16px}.side-drawer.open{transform:translateX(0)}.drawer-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}.drawer-close{border:none;background:#eef2ef;width:38px;height:38px;border-radius:50%;font-size:1.3rem;cursor:pointer}.drawer-cat{display:flex;align-items:center;justify-content:space-between;padding:11px 10px;border-bottom:1px solid #edf0ee;color:#24352b;text-decoration:none;font-weight:600}.drawer-expand{margin-top:12px;width:100%;background:#E8F4FB;color:#1B87C9;border:1px solid #CDEAF9;font-weight:800;padding:11px;border-radius:999px;cursor:pointer}.header-inner{flex-wrap:nowrap!important}.top-nav{flex-wrap:nowrap!important}
+
+/* Pedido nº 194: botaozinho Ranking ao lado do titulo Premium (inicial) */
+.premium-rank-btn194{margin-left:auto;flex:none;display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:999px;background:#fff8e1;border:1px solid #ecd27a;color:#8a6d00;font-size:.78rem;font-weight:800;line-height:1;text-decoration:none;white-space:nowrap}
+.premium-rank-btn194 .ic{width:15px;height:15px;color:#d9a400}
+.premium-rank-btn194:active{background:#fdf0bd}
+@media(max-width:380px){.premium-rank-btn194{font-size:.72rem;padding:5px 9px}.premium-rank-btn194 .ic{width:14px;height:14px}}
+
+/* Pedido nº 211: seletor de orientacao FIXO em slide na area +18, logo
+   acima dos grupos, no mesmo estilo da fileira de categorias da inicial
+   (chips cat-row). A caixa gruda sob o cabecalho ao rolar (sticky) pra
+   pessoa trocar de orientacao quando quiser, sem voltar ao pop-up.
+   A orientacao selecionada (a que veio do pop-up do nº 210 ou do ultimo
+   toque) fica com o circulo verde cheio e o rotulo em verde forte. */
+.ori-slide-box211{position:sticky;top:76px;z-index:40;padding:12px 14px 2px}
+.ori-slide211{padding-top:8px}
+.ori-slide211 a.ori-sel211 .cat-icon{background:#2AABEE;border-color:#1eb85c;box-shadow:0 4px 12px rgba(42,171,238,.45)}
+.ori-slide211 a.ori-sel211 .ic-cat{color:#fff}
+.ori-slide211 a.ori-sel211>span:last-child{color:#1B87C9;font-weight:800}
+
+/* Pedido nº 219 (2026-12-24): fotos de grupo ACHATADAS no Ranking — umas
+   redondinhas e outras em oval. Causa: a regra do nº 68
+   img[width][height]{height:auto} vence as alturas do Ranking (e de
+   outras bolinhas com width/height no HTML) e, sem aspect-ratio nessas
+   fotos, o navegador usa a proporcao ORIGINAL da foto: foto quadrada
+   fica redonda, foto retangular vira oval achatada/esticada.
+   Correcao: TODA foto de grupo em bolinha vira circulo perfeito, do
+   mesmo tamanho, com recorte centralizado que PREENCHE o circulo
+   (object-fit:cover + object-position:center + aspect-ratio:1/1),
+   sem distorcer. Vale pro Ranking (lista e podio) e pro mesmo padrao
+   de bolinha nas outras listas e cartoes do site. Os !important sao
+   pra vencer a regra height:auto do nº 68 nessas fotos. */
+.rk186-pod img,.rk186-row img,.pcard-photo img,.home-premium .pcard-photo img,.avatar,.card-round-img,.detail-photo-lg,.pl124-recent-img,.ag138-ph,.chk94-toast img,.home213-toast img{aspect-ratio:1/1!important;object-fit:cover!important;object-position:center center!important;border-radius:50%!important}
+.rk186-pod>a:not(.rk186-pod-name),.rk186-row>a{flex:none;line-height:0}
+.rk186-pod img{width:64px!important;height:64px!important;flex:none}
+.rk186-pod-1 img{width:82px!important;height:82px!important}
+.rk186-row img{width:54px!important;height:54px!important;flex:none!important}
+@media(max-width:380px){.rk186-pod img{width:54px!important;height:54px!important}.rk186-pod-1 img{width:68px!important;height:68px!important}}
+
+/* Pedido nº 231: RODAPE NOVO completo — fundo escuro, frase de
+   apresentacao no topo, colunas de links com titulo em verde e linha
+   final de direitos. Largura total, mobile-first, acima do menu
+   inferior fixo (body ja tem padding-bottom pra ele). */
+.footer231{max-width:none!important;width:100%;margin:36px 0 0!important;padding:0!important;background:#0E1621;color:#C7D5E0;border-top:none;font-size:.95rem;line-height:1.55}
+.footer231-inner{max-width:980px;margin:0 auto;padding:28px 16px 26px}
+.footer231-intro{margin:0 0 22px;color:#C7D5E0;max-width:720px}
+.footer231-intro strong{color:#fff}
+.footer231-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 24px}
+.footer231-col h3{color:#2AABEE;font-size:.92rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;margin:0 0 10px}
+.footer231-col a{display:block;color:#E6F0F7;text-decoration:none;padding:5px 0;font-weight:600}
+.footer231-col a:active{color:#2AABEE}
+.footer231-legal{margin:24px 0 0;padding-top:16px;border-top:1px solid #22384A;color:#8FA3B5;font-size:.85rem;text-align:center}
+@media(max-width:560px){.footer231-cols{grid-template-columns:1fr 1fr}.footer231-inner{padding:24px 16px 22px}}
+
+/* Pedido nº 231 (ajuste): as colunas do rodape sao blocos verticais —
+   o nav generico do site (flex) nao pode deixar titulo e links na
+   mesma linha; cada link fica um embaixo do outro. */
+.footer231 .footer231-col{display:block!important;margin:0!important}
+.footer231 .footer231-col a{display:block!important}
+
+/* Pedido 247 - menu lateral mockup v3 */
+.drawer-top247{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 18px}
+.drawer-btn247{display:flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:9px 6px;border-radius:12px;text-decoration:none;font-weight:800;font-size:.82rem;letter-spacing:.02em;text-align:center}
+.drawer-rank247{background:linear-gradient(135deg,#f6c945,#ffd700);color:#1a1a1a;border:1px solid #d4af37}
+.drawer-adult247{background:#fff;color:#24352b;border:1px solid #d9e0db}
+.drawer-badge18{display:inline-grid;place-items:center;background:#e53935;color:#fff;font-size:.62rem;font-weight:900;border-radius:50%;width:26px;height:26px;flex:none;line-height:1}
+.drawer-trophy247{font-size:1rem;line-height:1}
+.drawer-cats-title247{color:#1B87C9!important;font-size:.95rem;letter-spacing:.04em;margin:0 0 6px;text-transform:uppercase}
+.side-drawer .drawer-close{border-radius:50%}
+
+/* ===== n. 255: camada Telegram sobre o design REAL do modelo WhatsApp =====
+   Mesmas classes e acabamento do modelo; mudam so a cor (azul Telegram),
+   as logos e o que e do Telegram (chips de tipo, links t.me). */
+:root{--blue:#229ED9;--blue2:#2AABEE;--dark:#0E1621;--gold:#F5B301}
+body{background:#F4F8FB;padding-bottom:86px}
+header{box-shadow:0 2px 12px rgba(0,0,0,.05);border-bottom:none}
+.brand img{height:42px;width:auto;display:block}
+.btn-painel{background:var(--blue2);color:#fff!important;border-radius:999px;padding:9px 16px;font-weight:800}
+.nav-bell{position:relative;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#E8F4FB;color:#146C94}
+.nav-bell svg{width:22px;height:22px}
+.top-nav{display:flex;gap:8px;align-items:center;margin-left:auto;flex-wrap:nowrap}
+.hero{background:#fff;border-radius:24px;padding:26px 18px 16px;margin-top:8px;box-shadow:0 4px 20px rgba(0,0,0,.05);text-align:center}
+.hero h1{font-size:1.55rem;margin:4px 0 16px}.hero h1 span{color:var(--blue)}
+.hero .search{background:#fff;border:2px solid #E1EDF5;border-radius:999px;padding:6px;box-shadow:0 6px 18px rgba(0,0,0,.06);align-items:center;max-width:560px;margin:14px auto}
+.hero .search input{border:none;background:transparent;padding:12px 16px;outline:none;flex:1;min-width:0;font-size:1rem}
+.hero .search button{border-radius:999px;background:var(--blue2);color:#fff;padding:12px 22px;border:none;font-weight:800;cursor:pointer}
+section h2{display:flex;align-items:center;gap:9px;margin:28px 0 14px;font-size:1.28rem;letter-spacing:-.01em;border-left:5px solid var(--blue2);padding-left:10px}
+.grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px;align-items:stretch}
+.card{height:100%;min-height:80px;padding:12px 14px;border-radius:16px;box-shadow:0 2px 8px rgba(0,0,0,.04);border-color:#EDF0EE;position:relative}
+.card.premium{border:2px solid var(--gold);background:#FFF7DB}
+.card-info{min-width:0}.card-info h3{line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-info .meta{margin-top:2px;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.views{display:inline-flex;align-items:center;gap:4px;color:var(--muted)}
+.views svg{width:16px;height:16px}
+.kind{background:#E8F4FB;color:#146C94;border-radius:999px;padding:2px 8px;font-size:.75rem;font-weight:800}
+.btn-join{background:#D6EFFC;color:#146C94;border-radius:999px;padding:9px 15px}
+.card.premium .btn-join{background:var(--blue2);color:#fff}
+.badge-premium{position:absolute;top:8px;right:10px;background:var(--gold);color:#3A2B00;font-size:.68rem;font-weight:800;border-radius:999px;padding:2px 8px}
+.types{display:flex;gap:8px;overflow-x:auto;padding:14px 0;scrollbar-width:none}
+.type-chip{flex:none;text-decoration:none;background:var(--soft);border:1px solid var(--line);color:var(--ink);padding:8px 14px;border-radius:999px;font-size:.9rem;font-weight:600}
 .type-chip.on{background:var(--blue);color:#fff;border-color:var(--blue)}
-.cats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:8px 0 4px}
-.cat-chip{background:#fff;border:1px solid #E1EDF5;border-radius:999px;padding:8px 14px;color:var(--ink);font-size:14px}
-.cat-chip.adult{background:var(--dark);color:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin:12px 0}
-.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 1px 5px rgba(14,22,33,.07);position:relative;display:flex;flex-direction:column;gap:8px}
-.card h3{margin:4px 0 2px;font-size:17px}
-.card .desc{color:var(--muted);font-size:14px;margin:0}
-.card-main{color:inherit;display:block}
-.avatar{width:72px;height:72px;border-radius:50%;object-fit:cover;background:#E8F4FB}
-.avatar.big{width:120px;height:120px}
-.kind{background:#E8F4FB;color:var(--blue);border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700}
-.meta{color:var(--muted);font-size:13px}
-.card-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;flex-wrap:wrap}
-.badge-premium{position:absolute;top:10px;right:10px;background:var(--gold);color:#3A2B00;font-size:11px;font-weight:800;border-radius:6px;padding:3px 8px}
-.card.premium{border:1.5px solid var(--gold)}
-.carousel{display:flex;gap:14px;overflow-x:auto;padding:6px 2px 12px;scroll-snap-type:x mandatory}
-.carousel .card{min-width:250px;scroll-snap-align:start}
-.swipe-hint{color:var(--muted);font-size:13px;text-align:center}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:6px 0;scrollbar-width:none}
+.cat-chip{flex:none;text-decoration:none;background:var(--soft);border:1px solid var(--line);color:var(--ink);padding:8px 14px;border-radius:999px;font-size:.9rem;font-weight:600}
+.cat-chip.adult{background:var(--dark);color:#fff;border-color:var(--dark)}
+.carousel{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:8px 2px 12px}
+.carousel::-webkit-scrollbar{display:none}
+.carousel .card{min-width:min(320px,86vw);scroll-snap-align:start}
+.swipe-hint{color:var(--muted);font-size:.88rem;font-weight:600;text-align:center}
 .sec-head{display:flex;justify-content:space-between;align-items:center}
-details{background:#fff;border-radius:12px;padding:12px 16px;margin:8px 0}
-summary{cursor:pointer;font-weight:600}
+details{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:8px 0}
+details summary{cursor:pointer;font-weight:700}
 .faq details p,.how details p{color:var(--muted)}
-.form{display:flex;flex-direction:column;gap:12px;max-width:520px;margin:14px 0}
-.form label{display:flex;flex-direction:column;gap:5px;font-weight:600;font-size:14px}
-.form input,.form textarea,.form select{padding:12px;border:1.5px solid #D5E5F0;border-radius:12px;font-size:16px;font-family:inherit}
-.form label.check{flex-direction:row;align-items:center;font-weight:400}
-.err{background:#FDECEC;color:#A11;border-radius:10px;padding:10px 14px}
-.ok{background:#E7F7EE;color:#14632F;border-radius:10px;padding:10px 14px}
-.item-page{background:#fff;border-radius:16px;padding:22px;box-shadow:0 1px 5px rgba(14,22,33,.07);position:relative}
-.btn-enter.big{font-size:18px;padding:14px 30px}
+.form{display:grid;gap:12px;max-width:640px;margin:14px auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px}
+.form label{display:grid;gap:6px;font-size:.92rem;font-weight:600}
+.form input,.form textarea,.form select{padding:12px;border:1px solid var(--line);border-radius:10px;font-size:1rem;font-family:inherit;width:100%}
+.form label.check{display:flex;gap:8px;align-items:center;font-weight:400}
+.form label.check input{width:auto}
+.btn-enter{background:var(--blue);color:#fff;border:none;border-radius:12px;padding:12px 18px;font-weight:700;cursor:pointer;text-decoration:none;display:inline-block;font-size:.95rem;text-align:center}
+.btn-enter.big{width:100%;padding:16px;font-size:1.05rem;margin:14px 0}
+.btn-danger{background:#fff;color:#B3261E;border:1.5px solid #E5B4B0;border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:700}
+.item-page{max-width:640px;margin:10px auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;position:relative}
+.item-page .avatar.big{width:120px;height:120px}
 .actions{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}
-.actions form button,.report button{background:#fff;border:1.5px solid #D5E5F0;border-radius:10px;padding:8px 14px;cursor:pointer}
-.stats{color:var(--muted)}
+.actions form button,.report button{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:700}
+.stats{color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.stats svg{width:16px;height:16px}
 .ranking{list-style:none;padding:0}
-.ranking li{display:flex;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:10px 14px;margin:8px 0}
+.ranking li{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:8px 0}
 .ranking img{border-radius:50%;object-fit:cover}
 .ranking .pos{font-weight:800;color:var(--blue);min-width:34px}
-.pack .price{font-size:28px;font-weight:800;color:var(--blue)}
-.pack .old{color:var(--muted);text-decoration:none}
-.pack .old::first-line{text-decoration:line-through}
-.qr{display:block;margin:14px 0}
-.copybox{display:block;margin:12px 0}
-.copybox textarea{width:100%;padding:10px;border-radius:10px;border:1.5px solid #D5E5F0}
-.modal{position:fixed;inset:0;background:rgba(14,22,33,.55);z-index:50;display:flex;align-items:center;justify-content:center;padding:16px}
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:10px;align-items:end;margin:16px 0}
+.pod-card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 10px;text-align:center;box-shadow:0 2px 8px rgba(0,0,0,.04)}
+.pod-card.first{border:2px solid var(--gold);background:#FFF7DB;padding-top:20px}
+.pod-card img{width:64px;height:64px;border-radius:50%;object-fit:cover}
+.pod-card.first img{width:80px;height:80px}
+.pod-medal{font-size:1.5rem;display:block}
+.pod-name{font-weight:800;font-size:.92rem;line-height:1.25;margin:6px 0 2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pod-clicks{color:var(--muted);font-size:.82rem;display:block;margin-bottom:8px}
+.pack .price{font-size:1.7rem;font-weight:800;color:var(--blue)}
+.modal{position:fixed;inset:0;background:rgba(14,22,33,.55);z-index:120;display:flex;align-items:center;justify-content:center;padding:16px}
 .modal[hidden]{display:none}
 .modal-card{background:#fff;border-radius:20px;padding:22px;max-width:420px;width:100%;box-shadow:0 12px 40px rgba(0,0,0,.25)}
-.modal-card input{width:100%;padding:10px;border:1.5px solid #D5E5F0;border-radius:10px;margin:6px 0}
-.modal-card .row{display:flex;gap:8px;margin-top:12px}
-.cookiebar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #E1EDF5;z-index:45;padding:10px 14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-size:14px;box-shadow:0 -2px 10px rgba(0,0,0,.06)}
+.modal-card input{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;margin:6px 0}
+.modal-card .row{border-top:none}
+.cookiebar{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid var(--line);z-index:80;padding:10px 14px 92px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;font-size:.9rem;box-shadow:0 -2px 10px rgba(0,0,0,.06)}
 .cookiebar[hidden]{display:none}
-.cookiebar button{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:8px 14px;cursor:pointer;margin-left:6px}
+.cookiebar button{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:8px 14px;cursor:pointer;margin-left:6px;font-weight:700}
 .admin-nav{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
-.admin-nav a{background:#fff;border:1.5px solid #D5E5F0;border-radius:10px;padding:9px 16px;color:var(--ink);font-weight:600}
+.admin-nav a{background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 16px;color:var(--ink);font-weight:600;text-decoration:none}
 .admin-nav a.on{background:var(--blue);color:#fff;border-color:var(--blue)}
-.adult-gate{background:#fff;border-radius:16px;padding:24px;text-align:center}
-.foot{background:var(--dark);color:#C7D5E0;padding:30px 18px 90px;margin-top:30px}
-.foot img{height:52px;width:auto}
-.foot a{color:#9FD8F5;display:block;padding:3px 0}
-.foot .cols{display:flex;gap:40px;flex-wrap:wrap}
-.foot h4{color:#fff}
+.adult-gate{max-width:640px;margin:10px auto;background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px;text-align:center}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #E6EBE8;display:flex;justify-content:space-around;align-items:flex-end;padding:7px 4px 10px;z-index:60;box-shadow:0 -4px 16px rgba(0,0,0,.06)}
+.bottom-nav a{text-decoration:none;color:#5B6B62;font-weight:700;font-size:.72rem;display:flex;flex-direction:column;align-items:center;gap:2px;flex:1}
+.bottom-nav .b-icon{display:grid;place-items:center;line-height:1}
+.bottom-nav .b-icon svg{width:22px;height:22px}
+.bottom-nav a.b-center{color:#146C94}
+.bottom-nav a.b-center .b-icon{background:var(--blue2);color:#fff;width:46px;height:46px;border-radius:50%;margin-top:-22px;box-shadow:0 6px 14px rgba(42,171,238,.45);border:3px solid #fff}
+.bottom-nav a.b-center .b-icon svg{width:24px;height:24px;color:#fff}
+.foot{display:none}
+.qr{display:block;margin:14px 0}.copybox{display:block;margin:12px 0}
+.copybox textarea{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line)}
 .center{text-align:center}
-@media (max-width:560px){.grid{grid-template-columns:1fr 1fr}.card{padding:12px}.card h3{font-size:15px}}
+@media(max-width:560px){.podium{gap:6px}.pod-card img{width:52px;height:52px}.pod-card.first img{width:64px;height:64px}}
+.drawer-block h3{margin:12px 0 8px;font-size:.95rem;color:#146C94;text-transform:uppercase;letter-spacing:.05em}
+.drawer-block{margin-top:6px}
