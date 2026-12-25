@@ -22,7 +22,7 @@ function head(string $title, string $desc, string $canonical = '/'): void {
     echo '<meta property="og:image" content="' . e(site_url('/assets/logo-achelinks-icone-grupos-telegram.png')) . '">';
     if ($gsc !== '') echo '<meta name="google-site-verification" content="' . e($gsc) . '">';
     echo '<link rel="icon" type="image/png" href="/assets/logo-achelinks-icone-grupos-telegram.png">';
-    echo '<link rel="stylesheet" href="/assets/style.css?v=255">';
+    echo '<link rel="stylesheet" href="/assets/style.css?v=256">';
     echo '<script type="application/ld+json">' . json_encode(['@context' => 'https://schema.org', '@type' => 'WebSite',
         'name' => $c['site_name'], 'url' => site_url('/'),
         'potentialAction' => ['@type' => 'SearchAction', 'target' => site_url('/?q={q}'), 'query-input' => 'required name=q']], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . '</script>';
@@ -73,14 +73,22 @@ function item_url(array $it): string { return '/?p=item&amp;id=' . (int)$it['id'
 function kind_btn(string $k): string { return ['grupo' => 'Entrar', 'canal' => 'Ver canal', 'bot' => 'Abrir bot'][$k] ?? 'Entrar'; }
 function eye_svg(): string { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg>'; }
 function card(array $it, bool $premiumStyle = false): string {
+    // Pedido n. 256: marcacao COPIADA do group_card do site modelo WhatsApp
+    // (card-v3, foto redonda, link esticado, resumo curto, olhinho),
+    // adaptada aos itens do Telegram (grupo/canal/bot, link t.me via ?p=ir).
     $img = $it['image_url'] ?: '/assets/logo-achelinks-icone-grupos-telegram.png';
-    $h = '<article class="card' . ($premiumStyle ? ' premium' : '') . '">';
-    $h .= '<a class="card-main" href="' . item_url($it) . '"><img class="avatar" src="' . e((string)$img) . '" alt="" width="52" height="52" loading="lazy" onerror="this.src=\'/assets/logo-achelinks-icone-grupos-telegram.png\'">';
-    $h .= '<span class="card-info"><h3>' . e((string)$it['title']) . '</h3>';
-    $h .= '<span class="meta"><span class="kind">' . kind_label((string)$it['kind']) . '</span> ' . e((string)$it['category']) . ($premiumStyle ? ' <span class="badge-gold">PREMIUM</span>' : '') . '</span>';
-    $h .= '<span class="meta"><span class="views">' . eye_svg() . (int)$it['views'] . '</span> · <span class="badge-link ' . (!empty($it['link_ok']) ? 'badge-link-ok' : 'badge-link-unknown') . '">' . (!empty($it['link_ok']) ? 'Link funcionando' : 'Link em verificação') . '</span></span>';
-    $h .= '<span class="meta">' . e(mb_strimwidth((string)($it['description'] ?? ''), 0, 90, '…')) . '</span></span></a>';
-    $h .= '<a class="btn-join" href="/?p=ir&amp;id=' . (int)$it['id'] . '" rel="nofollow">' . kind_btn((string)$it['kind']) . '</a></article>';
+    $paid = $premiumStyle || item_is_premium($it);
+    $isNew = strtotime((string)$it['created_at']) > time() - 86400;
+    $h = '<article class="card card-v3 card-clickable' . ($paid ? ' card-premium' : '') . '">';
+    $h .= '<a class="card-link" href="' . item_url($it) . '" aria-label="Ver ' . e(kind_label((string)$it['kind'])) . ' ' . e((string)$it['title']) . '"></a>';
+    $h .= '<span class="card-round"><img class="card-round-img" width="96" height="96" loading="lazy" decoding="async" src="' . e((string)$img) . '" alt="" onerror="this.src=\'/assets/logo-achelinks-icone-grupos-telegram.png\'">'
+        . ($isNew ? '<span class="new-ribbon new-ribbon-round">NOVO</span>' : '') . '</span>';
+    $h .= '<div class="card-info-box"><div class="card-main"><div class="card-info"><h3>' . e((string)$it['title']) . '</h3>';
+    if ($paid) $h .= '<p class="card-premium-row"><span class="badge-gold">PREMIUM</span></p>';
+    $h .= '<p class="card-summary">' . e(card_summary($it)) . '</p>';
+    $h .= '<p class="meta card-stats">' . icon_svg('eye') . ' <strong>' . number_format((int)$it['views'], 0, ',', '.') . '</strong></p>';
+    $h .= '</div></div>';
+    $h .= '<a class="btn-join-card' . ($paid ? ' btn-join-premium' : '') . '" href="/?p=ir&amp;id=' . (int)$it['id'] . '" rel="nofollow">' . kind_btn((string)$it['kind']) . '</a></div></article>';
     return $h;
 }
 function type_filter_row(string $active): string {
@@ -104,20 +112,26 @@ if ($p === 'home') {
     $q = trim((string)($_GET['q'] ?? ''));
     head(cfg()['site_name'] . ' — Grupos, canais e bots do Telegram',
         'Encontre grupos, canais e bots do Telegram por categoria e entre em 1 clique. Divulgue o seu grátis e destaque com Pix.');
-    echo '<section class="hero"><h1>Grupos, canais e bots do <span>Telegram</span></h1><p>Encontre pelo tema que você procura e entre em 1 clique. Divulgar é grátis.</p>';
-    echo '<form class="search" method="get" action="/"><input type="hidden" name="p" value="busca"><input name="q" placeholder="Buscar grupo, canal ou bot…" value="' . e($q) . '"><button>Buscar</button></form></section>';
-    echo type_filter_row($tipo);
-    echo '<section class="cats">';
-    foreach (categories() as $cat) {
-        if ($cat === 'Adulto 18+') continue;
-        echo '<a class="cat-chip" href="/?p=categoria&amp;slug=' . slugify($cat) . ($tipo ? '&amp;tipo=' . $tipo : '') . '">' . e($cat) . '</a>';
+        // Pedido n. 256: hero e carrossel de categorias COPIADOS da home do modelo
+    // (H1 sr-only, busca pill, .cat-row com .cat-icon em SVG, Adulto +18 na 4a
+    // posicao e Vagas por ultimo, igual ao n. 54 do modelo).
+    echo '<section class="hero"><h1 class="sr-only">Grupos, canais e bots do Telegram</h1>';
+    echo '<form class="search" method="get" action="/"><input type="hidden" name="p" value="busca"><input name="q" placeholder="Buscar grupo, canal ou bot…" value="' . e($q) . '"><button class="btn">Buscar</button></form>';
+    $carouselCats = array_values(array_filter(categories(), fn($ct) => $ct !== 'Vagas de Emprego' && $ct !== 'Adulto 18+'));
+    array_splice($carouselCats, 3, 0, ['Adulto 18+']);
+    $carouselCats[] = 'Vagas de Emprego';
+    echo '<div class="chips cat-row" id="categorias"><a href="/"><span class="cat-icon">' . icon_svg('grid', 'ic ic-cat') . '</span><span>Todas</span></a>';
+    foreach ($carouselCats as $cat) {
+        $lbl = $cat === 'Adulto 18+' ? 'Adulto +18' : $cat;
+        echo '<a href="/?p=categoria&amp;slug=' . slugify($cat) . ($tipo ? '&amp;tipo=' . $tipo : '') . '"><span class="cat-icon">' . icon_svg(cat_icon_name($cat), 'ic ic-cat') . '</span><span>' . e($lbl) . '</span></a>';
     }
-    echo '<a class="cat-chip adult" href="/?p=categoria&amp;slug=adulto-18mais">Adulto 18+</a></section>';
+    echo '</div></section>';
+    echo type_filter_row($tipo);
     $tw = ["is_adult = 0"]; if ($tipo) $tw[] = "kind = " . db()->quote($tipo);
     $premium = fetch_items(array_merge($tw, ["premium_until > datetime('now')"]), 'premium_until DESC', 10);
     echo '<section><h2>Grupos Premium</h2><div class="carousel">';
     if ($premium) echo implode('', array_map(fn($i) => card($i, true), $premium));
-    else echo '<article class="card premium"><a class="card-main" href="/?p=planos"><span class="card-info"><h3>Seu grupo, canal ou bot aqui</h3><span class="meta"><span class="badge-gold">PREMIUM</span></span><span class="meta">Destaque seu item neste espaço Premium e apareça primeiro pra quem procura itens como o seu.</span></span></a><a class="btn-join" href="/?p=planos">Destacar</a></article>';
+    else echo '<article class="card card-v3 card-premium"><a class="card-link" href="/?p=planos" aria-label="Destacar seu grupo, canal ou bot"></a><span class="card-round"><img class="card-round-img" width="96" height="96" loading="lazy" src="/assets/logo-achelinks-icone-grupos-telegram.png" alt=""></span><div class="card-info-box"><div class="card-main"><div class="card-info"><h3>Seu grupo, canal ou bot aqui</h3><p class="card-premium-row"><span class="badge-gold">PREMIUM</span></p><p class="card-summary">Destaque seu item neste espaço Premium e apareça primeiro pra quem procura itens como o seu.</p></div></div><a class="btn-join-card btn-join-premium" href="/?p=planos">Destacar</a></div></article>';
     echo '</div><p class="swipe-hint">deslize para ver mais ›</p></section>';
     $hot = fetch_items($tw, 'clicks DESC, views DESC', 8);
     echo '<section><div class="sec-head"><h2>Em alta</h2><a href="/?p=ranking">Ver ranking</a></div><div class="grid">' . implode('', array_map(fn($i) => card($i), $hot)) . '</div></section>';

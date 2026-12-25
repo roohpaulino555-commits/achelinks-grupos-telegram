@@ -260,3 +260,54 @@ function maybe_reward_referral(array $publisher): void {
     set_setting('refcredit_' . (int)$publisher['referred_by'], (string)((int)(setting('refcredit_' . (int)$publisher['referred_by'], '0')) + $hours));
     set_setting('refcredit_' . (int)$publisher['id'], (string)((int)(setting('refcredit_' . (int)$publisher['id'], '0')) + $hours));
 }
+
+/* Pedido n. 256: icones e resumo de cartao COPIADOS do site modelo
+   (AcheLinks Grupos WhatsApp, lib.php: icon_svg e card_summary),
+   so adaptados ao Telegram (grupo/canal/bot, t.me). */
+function icon_svg(string $name, string $cls = 'ic'): string {
+    $paths = [
+        'grid' => '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/>',
+        'sticker' => '<path d="M16 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V8z"/><path d="M15 3v4a2 2 0 0 0 2 2h4"/><path d="M8.8 14.2c.7 1 1.8 1.5 3.2 1.5s2.5-.5 3.2-1.5"/><path d="M9 10h.01"/><path d="M15 10h.01"/>',
+        'users' => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+        'heart' => '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7z"/>',
+        'briefcase' => '<rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/>',
+        'tag' => '<path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1" fill="currentColor"/>',
+        'bag' => '<path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/>',
+        'cart' => '<circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2 2h2l2.6 12.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L21.6 7H6"/>',
+        'trophy' => '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.7V17c0 .6-.5 1-1 1.2C7.8 18.8 7 20.2 7 22"/><path d="M14 14.7V17c0 .6.5 1 1 1.2 1.2.6 2 2 2 3.8"/><path d="M18 2H6v7a6 6 0 0 0 12 0z"/>',
+        'ball' => '<circle cx="12" cy="12" r="10"/><path d="M12 7.5 15.3 9.9l-1.2 3.9h-4.2L8.7 9.9z"/><path d="M12 2.2v5.3"/><path d="m20.9 9.2-5.6.7"/><path d="m17.4 19.5-3.3-5.7"/><path d="m6.6 19.5 3.3-5.7"/><path d="M3.1 9.2l5.6.7"/>',
+        'gamepad' => '<rect x="2" y="7" width="20" height="11" rx="5.5"/><path d="M7 11v4"/><path d="M5 13h4"/><path d="M16.5 11h.01"/><path d="M18.5 14h.01"/>',
+        'cpu' => '<rect x="5" y="5" width="14" height="14" rx="2"/><rect x="10" y="10" width="4" height="4"/><path d="M9 2v3"/><path d="M15 2v3"/><path d="M9 19v3"/><path d="M15 19v3"/><path d="M2 9h3"/><path d="M2 15h3"/><path d="M19 9h3"/><path d="M19 15h3"/>',
+        'music' => '<path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/>',
+        'film' => '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18"/><path d="M17 3v18"/><path d="M3 8h4"/><path d="M3 16h4"/><path d="M17 8h4"/><path d="M17 16h4"/>',
+        'grad' => '<path d="M22 10 12 5 2 10l10 5 10-5z"/><path d="M6 12.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-3.5"/><path d="M22 10v6"/>',
+        'dumbbell' => '<path d="M6.7 6.7v10.6"/><path d="M3.5 9.5v5"/><path d="M17.3 6.7v10.6"/><path d="M20.5 9.5v5"/><path d="M6.7 12h10.6"/>',
+        'building' => '<path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18z"/><path d="M2 22h20"/><path d="M9 6h1"/><path d="M14 6h1"/><path d="M9 10h1"/><path d="M14 10h1"/><path d="M9 14h1"/><path d="M14 14h1"/><path d="M10 22v-3h4v3"/>',
+        'megaphone' => '<path d="m3 11 18-7v16L3 13z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>',
+        'shield18' => '<path d="M20 13c0 5-3.5 7.5-7.7 9a1 1 0 0 1-.6 0C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.2-2.7a1 1 0 0 1 1.6 0C14.5 3.8 17 5 19 5a1 1 0 0 1 1 1z"/><text x="12" y="15.2" text-anchor="middle" font-size="6.4" font-weight="800" fill="currentColor" stroke="none" font-family="sans-serif">18+</text>',
+        'eye' => '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/>',
+        'message' => '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/>',
+    ];
+    $p = $paths[$name] ?? $paths['message'];
+    return '<svg class="' . $cls . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $p . '</svg>';
+}
+function cat_icon_name(string $cat): string {
+    $m = ['Figurinhas'=>'sticker','Amizade'=>'users','Namoro'=>'heart','Vagas de Emprego'=>'briefcase','Promoções e Cupons'=>'tag','Achadinhos'=>'bag','Vendas'=>'cart','Esportes'=>'trophy','Futebol'=>'ball','Jogos'=>'gamepad','Tecnologia'=>'cpu','Música'=>'music','Filmes e Séries'=>'film','Educação e Cursos'=>'grad','Academia e Fitness'=>'dumbbell','Cidades'=>'building','Divulgação'=>'megaphone','Adulto 18+'=>'shield18'];
+    return $m[$cat] ?? 'message';
+}
+function card_summary(array $it): string {
+    $s = trim(preg_replace('/\s+/u', ' ', strip_tags((string)($it['description'] ?? ''))));
+    if (mb_strlen($s) >= 10) {
+        $parts = preg_split('/[.!?,;:]/u', $s);
+        $first = trim((string)($parts[0] ?? $s));
+        if (mb_strlen($first) >= 4) $s = $first;
+    }
+    if (mb_strlen($s) < 10) {
+        $cat = trim((string)($it['category'] ?? ''));
+        $kind = kind_label((string)($it['kind'] ?? 'grupo'));
+        $s = $cat !== '' ? $kind . ' de ' . $cat . ' no Telegram' : $kind . ' no Telegram';
+    }
+    $words = preg_split('/\s+/u', trim($s));
+    if (count($words) > 5) $words = array_slice($words, 0, 5);
+    return rtrim(implode(' ', $words), ' .,;:!?');
+}
