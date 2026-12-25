@@ -26,12 +26,15 @@ function db(): PDO {
     return $pdo;
 }
 /* Garimpados do nº 254: aplica a base seed200-data.php UMA vez (marcador
-   seed200_v1 em settings), idempotente por tg_url, sem nunca quebrar o site. */
+   seed200_v2 em settings), idempotente por tg_url, sem nunca quebrar o site.
+   A v2 também remove duplicados de garimpados (mesmo tg_url, fica o mais
+   antigo), corrigindo inserção dupla por requisições simultâneas da v1. */
 function seed200_once(PDO $pdo): void {
     try {
-        $st = $pdo->prepare("SELECT v FROM settings WHERE k = 'seed200_v1'");
+        $st = $pdo->prepare("SELECT v FROM settings WHERE k = 'seed200_v2'");
         $st->execute();
         if ($st->fetchColumn() !== false) return;
+        $pdo->exec("DELETE FROM items WHERE is_seed = 1 AND id NOT IN (SELECT MIN(id) FROM items WHERE is_seed = 1 GROUP BY tg_url)");
         $f = __DIR__ . '/seed200-data.php';
         if (!file_exists($f)) return;
         $seed = require $f;
@@ -43,7 +46,7 @@ function seed200_once(PDO $pdo): void {
             if ($chk->fetchColumn()) continue;
             $ins->execute([$s[0], $s[1], $s[2], $s[3], $s[4], $s[5], $s[6]]);
         }
-        $pdo->prepare("INSERT OR REPLACE INTO settings (k, v) VALUES ('seed200_v1', datetime('now'))")->execute();
+        $pdo->prepare("INSERT OR REPLACE INTO settings (k, v) VALUES ('seed200_v2', datetime('now'))")->execute();
     } catch (Throwable $e) { /* seed nunca derruba o site */ }
 }
 function db_schema(PDO $pdo): void {
