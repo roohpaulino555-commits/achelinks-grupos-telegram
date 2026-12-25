@@ -9,5 +9,6 @@ RewriteRule ^config\.php$ - [F,L]
 RewriteRule ^config\.example\.php$ - [F,L]
 RewriteRule ^data/ - [F,L]
 RewriteRule ^lib\.php$ - [F,L]
+RewriteRule ^seed200-data\.php$ - [F,L]
 RewriteRule ^payments\.php$ - [F,L]
 Options -Indexes

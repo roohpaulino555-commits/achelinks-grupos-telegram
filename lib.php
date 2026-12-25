@@ -21,8 +21,30 @@ function db(): PDO {
         $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
         $pdo->exec('PRAGMA journal_mode=WAL');
         db_schema($pdo);
+        seed200_once($pdo);
     }
     return $pdo;
+}
+/* Garimpados do nº 254: aplica a base seed200-data.php UMA vez (marcador
+   seed200_v1 em settings), idempotente por tg_url, sem nunca quebrar o site. */
+function seed200_once(PDO $pdo): void {
+    try {
+        $st = $pdo->prepare("SELECT v FROM settings WHERE k = 'seed200_v1'");
+        $st->execute();
+        if ($st->fetchColumn() !== false) return;
+        $f = __DIR__ . '/seed200-data.php';
+        if (!file_exists($f)) return;
+        $seed = require $f;
+        if (!is_array($seed)) return;
+        $chk = $pdo->prepare("SELECT 1 FROM items WHERE tg_url = ?");
+        $ins = $pdo->prepare("INSERT INTO items (kind, title, description, image_url, tg_url, tg_username, category, is_seed) VALUES (?, ?, ?, ?, ?, ?, ?, 1)");
+        foreach ($seed as $s) {
+            $chk->execute([$s[4]]);
+            if ($chk->fetchColumn()) continue;
+            $ins->execute([$s[0], $s[1], $s[2], $s[3], $s[4], $s[5], $s[6]]);
+        }
+        $pdo->prepare("INSERT OR REPLACE INTO settings (k, v) VALUES ('seed200_v1', datetime('now'))")->execute();
+    } catch (Throwable $e) { /* seed nunca derruba o site */ }
 }
 function db_schema(PDO $pdo): void {
     $pdo->exec("CREATE TABLE IF NOT EXISTS settings (k TEXT PRIMARY KEY, v TEXT)");
