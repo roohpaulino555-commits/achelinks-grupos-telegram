@@ -3,4 +3,10 @@ Allow: /
 Disallow: /?p=admin
 Disallow: /?p=painel
 Disallow: /?p=checkout
+Disallow: /?p=busca
+Disallow: /?p=entrar
+Disallow: /?p=cadastro
+Disallow: /?p=recuperar
+Disallow: /?p=divulgar
+Disallow: /?p=ir
 Sitemap: https://grupostelegram.achelinks.com.br/sitemap.xml
