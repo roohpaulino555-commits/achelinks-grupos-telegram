@@ -6,6 +6,7 @@ $today = date('Y-m-d');
 $urls = [];
 $urls[] = ['/', $today, 'daily', '1.0'];
 $urls[] = ['/?p=ranking', $today, 'daily', '0.8'];
+foreach (['grupo', 'canal', 'bot'] as $tp) $urls[] = ['/?p=tipo&tipo=' . $tp, $today, 'daily', '0.9'];
 $urls[] = ['/?p=planos', $today, 'weekly', '0.6'];
 foreach (['sobre', 'contato', 'termos', 'privacidade', 'cookies'] as $sp) $urls[] = ['/?p=' . $sp, $today, 'monthly', '0.4'];
 foreach (categories() as $c) { if ($c === 'Adulto 18+') continue; $urls[] = ['/?p=categoria&slug=' . slugify($c), $today, 'daily', '0.9']; }

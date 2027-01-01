@@ -27,6 +27,7 @@ function head(string $title, string $desc, string $canonical = '/', array $extra
     echo '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="' . e($title) . '"><meta name="twitter:description" content="' . e($desc) . '"><meta name="twitter:image" content="' . e($ogImg) . '">';
     if ($gsc !== '') echo '<meta name="google-site-verification" content="' . e($gsc) . '">';
     echo '<link rel="icon" type="image/png" href="/assets/logo-achelinks-icone-grupos-telegram.png">';
+    echo '<link rel="preconnect" href="https://cdn1.telesco.pe" crossorigin><link rel="dns-prefetch" href="https://t.me">';
     echo '<link rel="stylesheet" href="/assets/style.css?v=257">';
     echo '<script type="application/ld+json">' . json_encode(['@context' => 'https://schema.org', '@type' => 'WebSite',
         'name' => $c['site_name'], 'url' => site_url('/'),
@@ -34,7 +35,7 @@ function head(string $title, string $desc, string $canonical = '/', array $extra
     foreach ($extraSchemas as $sch) echo '<script type="application/ld+json">' . json_encode($sch, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . '</script>';
     echo '</head><body>';
     $bellSvg = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
-    echo '<header><button class="hamb-btn" type="button" id="tgMenuBtn255" aria-label="Abrir menu" aria-expanded="false"><span></span><span></span><span></span></button><a class="brand" href="/"><img src="/assets/logo-achelinks-grupos-telegram.webp" alt="' . e((string)$c['site_name']) . '" width="294" height="84"></a>';
+    echo '<header><button class="hamb-btn" type="button" id="tgMenuBtn255" aria-label="Abrir menu" aria-expanded="false"><span></span><span></span><span></span></button><a class="brand" href="/"><img src="/assets/logo-achelinks-grupos-telegram.webp" alt="' . e((string)$c['site_name']) . '" width="294" height="84" fetchpriority="high" decoding="async"></a>';
     echo '<nav class="top-nav"><a class="nav-bell" href="/?p=painel" aria-label="Notificações" title="Notificações">' . $bellSvg . '</a><a class="btn-painel" href="/?p=painel">Meu Painel</a></nav></header>';
     echo '<div class="drawer-overlay" id="tgDrawerOverlay255" hidden></div>';
     echo '<aside class="side-drawer" id="tgDrawer255" aria-hidden="true" aria-label="Menu lateral"><div class="drawer-head"><strong>Menu</strong><button class="drawer-close" type="button" id="tgDrawerClose255" aria-label="Fechar menu">×</button></div>';
@@ -60,7 +61,7 @@ function foot(): void {
     $bnTag = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2H2v10l9.3 9.3a1.7 1.7 0 0 0 2.4 0l7-7a1.7 1.7 0 0 0 0-2.4z"/><circle cx="7" cy="7" r="1.6"/></svg>';
     $bnUser = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 5-5.5 8-5.5s6.5 1.5 8 5.5"/></svg>';
     echo '</main><footer class="footer231"><div class="footer231-inner"><p class="footer231-intro"><strong>' . e((string)cfg()['site_name']) . '</strong> — Encontre grupos, canais e bots do Telegram por categoria e entre em 1 clique pelo link oficial do Telegram. Quem tem um grupo, canal ou bot divulga grátis, fica no ar e pode destacar com Pix aqui no site, com ativação automática.</p>';
-    echo '<div class="footer231-cols"><div class="footer231-col"><h3>Produto</h3><a href="/?p=divulgar">Divulgar</a><a href="/?p=painel">Meu Painel</a><a href="/?p=ranking">Ranking</a><a href="/?p=planos">Planos de destaque</a><a href="/?p=afiliados">Compartilhe e ganhe</a></div>';
+    echo '<div class="footer231-cols"><div class="footer231-col"><h3>Produto</h3><a href="/?p=tipo&amp;tipo=grupo">Grupos do Telegram</a><a href="/?p=tipo&amp;tipo=canal">Canais do Telegram</a><a href="/?p=tipo&amp;tipo=bot">Bots do Telegram</a><a href="/?p=divulgar">Divulgar</a><a href="/?p=painel">Meu Painel</a><a href="/?p=ranking">Ranking</a><a href="/?p=planos">Planos de destaque</a><a href="/?p=afiliados">Compartilhe e ganhe</a></div>';
     echo '<div class="footer231-col"><h3>Categorias</h3><a href="/?p=categoria&amp;slug=tecnologia">Tecnologia</a><a href="/?p=categoria&amp;slug=futebol">Futebol</a><a href="/?p=categoria&amp;slug=jogos">Jogos</a><a href="/?p=categoria&amp;slug=figurinhas">Figurinhas</a><a href="/?p=categoria&amp;slug=adulto-18mais">Adulto 18+</a></div>';
     echo '<div class="footer231-col"><h3>Institucional</h3><a href="/?p=sobre">Sobre</a><a href="/?p=contato">Contato</a><a href="/?p=termos">Termos de Uso</a><a href="/?p=privacidade">Política de Privacidade</a><a href="/?p=cookies">Política de Cookies</a></div></div>';
     echo '<p class="footer231-legal">© ' . date('Y') . ' ' . e((string)cfg()['site_name']) . ' · grupostelegram.achelinks.com.br</p></div></footer>';
@@ -288,6 +289,46 @@ if ($p === 'categoria') {
 if ($p === 'adulto-confirmar' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     setcookie('tg_adult_ok', '1', ['expires' => time() + 2592000, 'path' => '/', 'secure' => true, 'httponly' => true, 'samesite' => 'Lax']);
     header('Location: /?p=categoria&slug=adulto-18mais'); exit;
+}
+
+/* ================= TIPO (landing indexavel: so Grupos / so Canais / so Bots) ================= */
+if ($p === 'tipo') {
+    $tipo = in_array($_GET['tipo'] ?? '', ['grupo', 'canal', 'bot'], true) ? (string)$_GET['tipo'] : '';
+    if ($tipo === '') { http_response_code(404); head('Página não encontrada', 'Página não encontrada.'); echo '<h1>Página não encontrada</h1><p><a href="/">Voltar ao início</a></p>'; foot(); exit; }
+    $meta = [
+        'grupo' => ['Grupos do Telegram', 'Grupos do Telegram para entrar: comunidades por categoria com link oficial t.me conferido. Encontre grupos de figurinhas, vagas, futebol, tecnologia e mais — entrar é grátis e em 1 clique.', 'grupo do Telegram é uma conversa com muitos participantes, onde todo mundo pode mandar mensagem, figurinha e mídia. Aqui você encontra grupos ativos por categoria, com o link oficial conferido, e entra em 1 clique — sem cadastro e sem pagar nada.'],
+        'canal' => ['Canais do Telegram', 'Canais do Telegram para seguir: notícias, promoções, vagas, filmes, música e tecnologia. Siga canais ativos com link oficial t.me conferido e receba as novidades direto no seu Telegram.', 'canal do Telegram é uma lista de transmissão: só os administradores publicam e você acompanha notícias, ofertas, vagas e conteúdos sem ruído de conversa. Aqui estão os canais ativos por categoria, com link oficial conferido, para seguir em 1 clique.'],
+        'bot' => ['Bots do Telegram', 'Bots do Telegram úteis: figurinhas, downloads, jogos, quizzes e ferramentas que funcionam dentro do próprio Telegram. Abra bots ativos com link oficial t.me conferido, grátis e em 1 clique.', 'bot do Telegram é um programa que conversa com você e executa tarefas dentro do próprio Telegram: criar figurinhas, baixar mídia, jogar, responder quizzes e muito mais. Aqui estão os bots ativos e úteis, com link oficial conferido, para abrir em 1 clique.'],
+    ][$tipo];
+    [$plural, $desc, $intro] = $meta;
+    $self = '/?p=tipo&tipo=' . $tipo;
+    $cntSt = db()->prepare("SELECT COUNT(*) FROM items WHERE status='active' AND is_adult=0 AND kind = ?"); $cntSt->execute([$tipo]); $tipoCount = (int)$cntSt->fetchColumn();
+    $introFull = 'Um ' . $intro . ' São ' . $tipoCount . ' ' . ($tipoCount === 1 ? 'item ativo' : 'itens ativos') . ' deste tipo no site.';
+    $schemas = [seo_breadcrumb(['/' => 'Início', $self => $plural]),
+        ['@context' => 'https://schema.org', '@type' => 'CollectionPage', 'name' => $plural . ' | AcheLinks Grupos Telegram', 'description' => $desc, 'url' => site_url($self), 'isPartOf' => ['@type' => 'WebSite', 'name' => (string)cfg()['site_name'], 'url' => site_url('/')]],
+        ['@context' => 'https://schema.org', '@type' => 'FAQPage', 'mainEntity' => [
+            ['@type' => 'Question', 'name' => 'Como entrar em um ' . ($tipo === 'grupo' ? 'grupo' : ($tipo === 'canal' ? 'canal' : 'bot')) . ' do Telegram desta página?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Escolha um item da lista e toque no botão de ação: você abre o link oficial do Telegram (t.me) e confirma por lá, em 1 clique.']],
+            ['@type' => 'Question', 'name' => 'É grátis usar esta página?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Sim. Navegar, entrar em grupos, seguir canais e abrir bots pelos links desta página é grátis.']],
+            ['@type' => 'Question', 'name' => 'Como divulgo o meu?', 'acceptedAnswer' => ['@type' => 'Answer', 'text' => 'Crie sua conta, cole o link t.me, escolha a categoria e publique grátis. Seu item aparece nesta página, nas categorias e na busca do site.']],
+        ]]];
+    head($plural . ': encontre os melhores por categoria | ' . cfg()['site_name'], $desc, $self, $schemas);
+    echo '<h1>' . e($plural) . '</h1>';
+    echo '<p class="cat-intro">' . e($introFull) . '</p>';
+    $top = fetch_items(['is_adult = 0', 'kind = ' . db()->quote($tipo)], 'clicks DESC, views DESC', 24);
+    echo '<section><h2>Em alta</h2>' . ($top ? '<div class="grid">' . implode('', array_map(fn($i) => card($i, item_is_premium($i)), $top)) . '</div>' : '<p>Ainda não há itens deste tipo. <a href="/?p=divulgar">Seja o primeiro a divulgar</a>.</p>') . '</section>';
+    $recent = fetch_items(['is_adult = 0', 'kind = ' . db()->quote($tipo)], 'created_at DESC, id DESC', 24);
+    if ($recent) echo '<section><h2>Adicionados recentemente</h2><div class="grid">' . implode('', array_map(fn($i) => card($i, item_is_premium($i)), $recent)) . '</div></section>';
+    echo '<section class="how"><h2>' . e($plural) . ' por categoria</h2><p>';
+    foreach (categories() as $oc) { if ($oc === 'Adulto 18+') continue; echo '<a href="/?p=categoria&amp;slug=' . slugify($oc) . '&amp;tipo=' . $tipo . '">' . e($plural) . ' de ' . e($oc) . '</a> · '; }
+    echo '</p></section>';
+    echo '<section class="faq"><h2>Perguntas frequentes</h2>'
+        . '<details><summary>Como entrar em um item desta página?</summary><p>Escolha um item da lista e toque no botão de ação: você abre o link oficial do Telegram (t.me) e confirma por lá, em 1 clique.</p></details>'
+        . '<details><summary>É grátis usar esta página?</summary><p>Sim. Navegar, entrar em grupos, seguir canais e abrir bots pelos links desta página é grátis.</p></details>'
+        . '<details><summary>Como divulgo o meu?</summary><p>Crie sua conta, cole o link t.me, escolha a categoria e publique grátis. Seu item aparece nesta página, nas categorias e na busca do site.</p></details></section>';
+    echo '<section class="how"><h2>Ver também</h2><p>';
+    foreach (['grupo' => 'Grupos do Telegram', 'canal' => 'Canais do Telegram', 'bot' => 'Bots do Telegram'] as $k2 => $l2) { if ($k2 !== $tipo) echo '<a href="/?p=tipo&amp;tipo=' . $k2 . '">' . $l2 . '</a> · '; }
+    echo '<a href="/">Todos os grupos, canais e bots do Telegram</a></p></section>';
+    foot(); exit;
 }
 
 /* ================= ITEM ================= */
